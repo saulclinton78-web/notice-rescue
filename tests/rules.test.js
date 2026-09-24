@@ -1,9 +1,30 @@
-const assert = require('assert');
-function addDays(d,n){const x=new Date(d);x.setDate(x.getDate()+n);return x}
-function deadlineFor(notice,d){if(!d)return null;if(['sa-late-filing','mtd-late-submission','mtd-late-payment'].includes(notice))return addDays(d,30);return null}
-const base=new Date('2026-09-01T00:00:00');
-assert.equal(deadlineFor('sa-late-filing',base).toISOString().slice(0,10),'2026-10-01');
-assert.equal(deadlineFor('mtd-late-submission',base).toISOString().slice(0,10),'2026-10-01');
-assert.equal(deadlineFor('mtd-late-payment',base).toISOString().slice(0,10),'2026-10-01');
-assert.equal(deadlineFor('other',base),null);
-console.log('Rules tests passed.');
+const assert=require('assert');
+const {deadlineFor,calculateResult}=require('../app.js');
+
+const cases=[
+  ['SA +30 days', 'sa-late-filing','2026-09-01','2026-10-01'],
+  ['SA leap boundary','sa-late-filing','2028-02-01','2028-03-02'],
+  ['MTD submission +30','mtd-late-submission','2026-10-15','2026-11-14'],
+  ['MTD payment +30','mtd-late-payment','2026-12-01','2026-12-31'],
+  ['unsupported null','other','2026-09-01',null]
+];
+for(const [name,type,date,expected] of cases){
+ const out=deadlineFor(type,new Date(date+'T00:00:00'));
+ assert.strictEqual(out?out.toISOString().slice(0,10):null,expected,name);
+}
+const now='2026-09-24';
+const urgent=calculateResult({notice:'sa-late-filing',noticeDate:'2026-09-20',today:now,reason:'hospital'});
+assert.strictEqual(urgent.remaining,26);
+assert.strictEqual(urgent.kind,'urgent');
+assert.strictEqual(urgent.path,'Check reasonable-excuse route');
+const past=calculateResult({notice:'sa-late-filing',noticeDate:'2026-08-01',today:now,reason:'money'});
+assert.strictEqual(past.kind,'late-window');
+assert.strictEqual(past.path,'Do not rely on that reason alone');
+const unsupported=calculateResult({notice:'other',noticeDate:'2026-09-01',today:now,reason:'other'});
+assert.strictEqual(unsupported.kind,'unsupported');
+assert.strictEqual(unsupported.deadline,null);
+const system=calculateResult({notice:'sa-late-filing',noticeDate:'2026-09-10',today:now,reason:'system'});
+assert.ok(system.evidence.some(x=>x.toLowerCase().includes('system')));
+const ignorance=calculateResult({notice:'sa-late-filing',noticeDate:'2026-09-10',today:now,reason:'ignorance'});
+assert.ok(ignorance.evidence.some(x=>x.toLowerCase().includes('information')));
+console.log('Notice Rescue regression suite passed:',cases.length+5,'cases');
