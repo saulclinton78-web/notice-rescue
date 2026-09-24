@@ -1,15 +1,31 @@
-// Production build gate for Vercel.
-// Kept intentionally dependency-free so static deployment cannot fail on missing build tooling.
 const fs = require('fs');
-const required = ['index.html','app.js','styles.css','vercel.json'];
-const missing = required.filter(f => !fs.existsSync(f));
-if (missing.length) {
-  console.error('Notice Rescue build failed. Missing:', missing.join(', '));
+const path = require('path');
+
+const staticFiles = ['index.html','app.js','styles.css'];
+
+if (!fs.existsSync('index.html')) {
+  console.error('Notice Rescue build failed: index.html is missing.');
   process.exit(1);
 }
-const html = fs.readFileSync('index.html','utf8');
+
+fs.rmSync('dist', { recursive: true, force: true });
+fs.mkdirSync('dist', { recursive: true });
+
+for (const file of staticFiles) {
+  fs.copyFileSync(file, path.join('dist', file));
+}
+
+const html = fs.readFileSync('dist/index.html', 'utf8');
 if (!html.includes('<title>Notice Rescue')) {
-  console.error('Notice Rescue build failed. index.html title missing.');
+  console.error('Notice Rescue build failed: homepage title missing.');
   process.exit(1);
 }
-console.log('Notice Rescue build OK — static production bundle ready.');
+
+for (const file of staticFiles) {
+  if (!fs.existsSync(path.join('dist', file))) {
+    console.error('Notice Rescue build failed: dist is incomplete.');
+    process.exit(1);
+  }
+}
+
+console.log('Notice Rescue static build OK — output written to dist/.');
