@@ -4,8 +4,8 @@ const {deadlineFor,calculateResult}=require('../app.js');
 const cases=[
   ['SA +30 days', 'sa-late-filing','2026-09-01','2026-10-01'],
   ['SA leap boundary','sa-late-filing','2028-02-01','2028-03-02'],
-  ['MTD submission +30','mtd-late-submission','2026-10-15','2026-11-14'],
-  ['MTD payment +30','mtd-late-payment','2026-12-01','2026-12-31'],
+  ['MTD submission requires notice date','mtd-late-submission','2026-10-15',null],
+  ['MTD payment requires notice date','mtd-late-payment','2026-12-01',null],
   ['unsupported null','other','2026-09-01',null]
 ];
 for(const [name,type,date,expected] of cases){
