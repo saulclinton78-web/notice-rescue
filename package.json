@@ -1,0 +1,6 @@
+{
+  "name": "notice-rescue",
+  "version": "0.1.0",
+  "private": true,
+  "scripts": {"test":"node tests/rules.test.js","serve":"node server.js"}
+}
