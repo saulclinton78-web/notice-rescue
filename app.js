@@ -66,10 +66,42 @@ if (typeof document !== 'undefined') {
     $('#authEmail').focus();
   }
   $('#accountBtn').addEventListener('click', openAuth); $('#authClose').addEventListener('click', ()=>$('#authModal').classList.add('hidden')); $('#authModal').addEventListener('click', e=>{ if(e.target.id==='authModal') $('#authModal').classList.add('hidden'); });
+  let authCooldownTimer=null;
+  function startAuthCooldown(seconds){
+    clearInterval(authCooldownTimer);
+    const until=Date.now()+seconds*1000;
+    localStorage.setItem('noticeRescueAuthCooldownUntil',String(until));
+    const tick=()=>{
+      const left=Math.max(0,Math.ceil((until-Date.now())/1000));
+      if(left===0){
+        clearInterval(authCooldownTimer);
+        localStorage.removeItem('noticeRescueAuthCooldownUntil');
+        $('#authSend').disabled=false;
+        return;
+      }
+      $('#authSend').disabled=true;
+      const mins=Math.floor(left/60), secs=left%60;
+      $('#authStatus').textContent=`Email sending is cooling down. Try again in ${mins ? mins+'m ' : ''}${secs}s.`;
+    };
+    tick();
+    authCooldownTimer=setInterval(tick,1000);
+  }
+  function restoreAuthCooldown(){
+    const until=Number(localStorage.getItem('noticeRescueAuthCooldownUntil')||0);
+    if(until>Date.now()) startAuthCooldown(Math.ceil((until-Date.now())/1000));
+    else localStorage.removeItem('noticeRescueAuthCooldownUntil');
+  }
   $('#authSend').addEventListener('click', async ()=>{
     const email=$('#authEmail').value.trim();
     if(!email){ $('#authStatus').textContent='Enter your email address.'; return; }
     if(!supabaseClient){ $('#authStatus').textContent='Account service is temporarily unavailable.'; return; }
+    const cooldownUntil=Number(localStorage.getItem('noticeRescueAuthCooldownUntil')||0);
+    if(cooldownUntil>Date.now()){ restoreAuthCooldown(); return; }
+    const lastSent=Number(localStorage.getItem('noticeRescueAuthLastSent')||0);
+    if(Date.now()-lastSent<60000){
+      startAuthCooldown(Math.ceil((60000-(Date.now()-lastSent))/1000));
+      return;
+    }
     localStorage.setItem('noticeRescueAuthEmail',email);
     $('#authSend').disabled=true;
     $('#authStatus').textContent='Sending a fresh secure sign-in link…';
@@ -77,10 +109,19 @@ if (typeof document !== 'undefined') {
       email,
       options:{emailRedirectTo:window.location.origin, shouldCreateUser:true}
     });
-    $('#authStatus').textContent=error
-      ? error.message
-      : 'Fresh link sent. Use the newest email only, and open the link once in the same browser.';
-    $('#authSend').disabled=false;
+    localStorage.setItem('noticeRescueAuthLastSent',String(Date.now()));
+    if(error){
+      if(error.status===429 || error.code==='over_email_send_rate_limit'){
+        startAuthCooldown(3600);
+        $('#authStatus').textContent='Supabase email sending is temporarily rate-limited. Do not keep retrying; wait for the limit to reset or use an already-issued sign-in link.';
+      } else {
+        $('#authStatus').textContent=error.message;
+        $('#authSend').disabled=false;
+      }
+    } else {
+      $('#authStatus').textContent='Fresh link sent. Use the newest email only, and open the link once in the same browser.';
+      startAuthCooldown(60);
+    }
   });
   async function saveCaseAndContinue() {
  const session=await getSession(); if(!session){ await openAuth(); return; }
@@ -160,6 +201,7 @@ if (typeof document !== 'undefined') {
     }
   });
   setDefaultDates();
+  restoreAuthCooldown();
   renderClock();
   const authUrl = window.location.hash + window.location.search;
   const authError = new URLSearchParams(window.location.search).get('error_description') || new URLSearchParams(window.location.hash.substring(1)).get('error_description');
