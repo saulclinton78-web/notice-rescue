@@ -14,7 +14,15 @@ const todayISO = () => { const d = new Date(); return `${d.getFullYear()}-${pad(
 const parseDate = value => value ? new Date(`${value}T00:00:00`) : null; const iso = d => `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
 const addDays = (d,n) => { const x = new Date(d); x.setDate(x.getDate()+n); return x; }; const diffDays = (a,b) => Math.round((a-b)/86400000);
 const fmt = d => new Intl.DateTimeFormat('en-GB',{day:'numeric',month:'long',year:'numeric'}).format(d);
-function deadlineFor(notice, noticeDate) { if (!noticeDate) return null; if (notice === 'sa-late-filing' || notice === 'mtd-late-submission' || notice === 'mtd-late-payment') return addDays(noticeDate,30); return null; }
+function deadlineFor(notice, noticeDate) {
+  if (!noticeDate) return null;
+  // Deterministic 30-day reference calculation is currently limited to the
+  // supported Self Assessment/direct-tax penalty path. MTD cases require the
+  // appeal-by date stated on the customer's notice until the specific notice
+  // classes are separately verified and regression-tested.
+  if (notice === 'sa-late-filing') return addDays(noticeDate,30);
+  return null;
+}
 function classifyReason(reason) { return REASON_CLASS[reason] || 'uncertain'; }
 function selfAssessmentPenaltyContext(filedDate) { if (!filedDate) return {headline:'Initial £100 penalty', detail:'Later charges can apply if the return remains outstanding. HMRC lists daily £10 penalties after 3 months, then further percentage/minimum charges at 6 and 12 months.'}; return {headline:'Late filing schedule', detail:'HMRC’s standard schedule is £100 initially; after 3 months up to £10/day (maximum £900); after 6 months a further 5% of tax due or £300 minimum; after 12 months another 5% or £300 minimum.'}; }
 function calculateResult(input) {
@@ -28,8 +36,12 @@ function calculateResult(input) {
   if (input.notice === 'other') return {kind:'unsupported', title:'This notice is outside the supported scope', summary:'Do not use this check to draft a response. The safer next step is to read the notice’s own appeal instructions and ask a qualified tax professional to review it.', deadline:null, referenceDate:null, deadlineMatch:null, path:'Professional route', pathNote:'Unsupported notice class', penalty:'—', evidence:['The full HMRC notice','Any earlier HMRC correspondence','Your filing/payment records'], avoid:['Do not invent a reasonable excuse','Do not rely on a generic template without checking the notice'], sources:[SOURCES.appeal]};
   const remaining = deadline && today ? diffDays(deadline,today) : null; const urgency = remaining == null ? 'unknown' : remaining < 0 ? 'late-window' : remaining <= 7 ? 'urgent' : 'live-window';
   let path = 'Review the notice'; let pathNote = 'The facts entered are not enough to determine a challenge path.'; const evidence = ['The HMRC notice itself and any pages explaining how to appeal','Proof of when you became aware of the issue','Your filing/payment confirmation or submission receipt']; const avoid = ['Do not invent events or evidence','Do not assume HMRC will cancel the penalty'];
-  let title = urgency==='urgent' ? 'Act now: the usual 30-day window is close' : urgency==='late-window' ? 'The usual 30-day window has passed' : 'Your notice is inside the usual review window';
-  let summary = 'HMRC says you usually have 30 days from the issue date of a direct-tax penalty to contact HMRC or appeal. Your notice tells you how to appeal.'; let penalty = '—'; let sources = [SOURCES.appeal, SOURCES.excuse];
+  let title = input.notice === 'sa-late-filing'
+    ? (urgency==='urgent' ? 'Act now: the usual 30-day window is close' : urgency==='late-window' ? 'The usual 30-day window has passed' : 'Your notice is inside the usual review window')
+    : (noticeDeadline ? 'Check the deadline printed on your notice' : 'Enter the appeal-by date from your notice');
+  let summary = input.notice === 'sa-late-filing'
+    ? 'For the supported Self Assessment penalty route, HMRC says you usually have 30 days from the date the penalty was issued to contact HMRC or appeal. The date stated on the notice remains the controlling customer-facing date.'
+    : 'For this MTD route, use the appeal-by date shown on the HMRC notice. We will not invent a generic deadline until the exact notice class is separately verified.'; let penalty = '—'; let sources = [SOURCES.appeal, SOURCES.excuse];
   if (input.notice === 'sa-late-filing') {
     const ctx = selfAssessmentPenaltyContext(input.filedDate); penalty = ctx.headline; path = reasonClass === 'potential-reason' ? 'Check reasonable-excuse route' : reasonClass === 'not-reason' ? 'Do not rely on that reason alone' : 'Gather facts before deciding'; pathNote = reasonClass === 'potential-reason' ? 'HMRC lists this type of circumstance as potentially relevant; evidence and timing still matter.' : reasonClass === 'not-reason' ? 'HMRC lists lack of money and mistakes on a return as not being reasonable excuses.' : 'The reason needs human review before a response is drafted.';
     if (reasonClass === 'potential-reason') evidence.push('Contemporaneous evidence of the event: hospital/discharge records, correspondence, system incident evidence, or other documents showing what prevented compliance'); if (input.reason === 'agent') evidence.push('What you were told by the person or firm who was meant to file, plus your instructions/engagement evidence'); if (input.reason === 'ignorance') evidence.push('What information you received about the obligation and when you first became aware of it'); if (input.reason === 'money') evidence.push('Your payment history and current position — but note this is not itself a reasonable excuse under HMRC guidance'); sources.push(SOURCES.sa);
