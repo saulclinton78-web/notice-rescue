@@ -57,9 +57,31 @@ if (typeof document !== 'undefined') {
   $('#checkBtn').addEventListener('click', () => { const input = {notice:STATE.notice, noticeDate:$('#noticeDate').value, noticeDeadline:$('#noticeDeadline').value, today:todayISO(), reason:$('#reason').value, filedDate:$('#filedDate').value}; const r = calculateResult(input); $('#statusPill').textContent = r.kind==='unsupported' ? 'STOP — UNSUPPORTED' : r.kind==='late-window' ? 'CHECK — DEADLINE PASSED' : 'CHECK COMPLETE'; $('#statusPill').className = `status-pill ${r.kind==='unsupported'||r.kind==='late-window'?'danger':''}`; $('#resultTitle').textContent=r.title; $('#resultSummary').textContent=r.summary; $('#resultDeadline').textContent=r.deadline?fmt(r.deadline):'Not calculated'; $('#deadlineStatus').textContent = r.deadline ? (r.deadlineMatch === false ? 'STOP — notice date and calculated reference date do not match. Follow the notice and use human review.' : r.noticeDeadline ? (r.remaining<0 ? 'The notice date you entered is past. Check the notice instructions and late-appeal route.' : (r.remaining + ' days remain against the notice date entered.')) : (r.remaining<0 ? 'Reference date passed; the notice deadline was not entered.' : (r.remaining + ' days remain on the reference calculation.'))) : 'Unsupported case.'; $('#resultPath').textContent=r.path; $('#pathNote').textContent=r.pathNote; $('#penaltyContext').textContent=r.penalty; $('#evidenceList').innerHTML=r.evidence.map(x=>`<li>${x}</li>`).join(''); $('#avoidList').innerHTML=r.avoid.map(x=>`<li>${x}</li>`).join(''); $('#sourceList').innerHTML=r.sources.map(s=>`<a href="${s.url}" target="_blank" rel="noopener noreferrer">${s.label}</a>`).join(''); $('#results').classList.remove('hidden'); $('#progress').textContent='Step 4 of 4'; location.hash='results'; document.getElementById('results').scrollIntoView({behavior:'smooth',block:'start'}); });
   $('#resetBtn').addEventListener('click',()=>{ $('#results').classList.add('hidden'); $('#progress').textContent='Step 1 of 4'; location.hash='checker'; document.getElementById('checker').scrollIntoView({behavior:'smooth'}); }); $('#printBtn').addEventListener('click',()=>window.print());
   async function getSession() { if (!supabaseClient) return null; const {data} = await supabaseClient.auth.getSession(); return data.session; }
-  async function openAuth() { $('#authModal').classList.remove('hidden'); $('#authEmail').focus(); }
+  async function openAuth(prefill=true) {
+    $('#authModal').classList.remove('hidden');
+    if(prefill){
+      const savedEmail=localStorage.getItem('noticeRescueAuthEmail');
+      if(savedEmail && !$('#authEmail').value) $('#authEmail').value=savedEmail;
+    }
+    $('#authEmail').focus();
+  }
   $('#accountBtn').addEventListener('click', openAuth); $('#authClose').addEventListener('click', ()=>$('#authModal').classList.add('hidden')); $('#authModal').addEventListener('click', e=>{ if(e.target.id==='authModal') $('#authModal').classList.add('hidden'); });
-  $('#authSend').addEventListener('click', async ()=>{ const email=$('#authEmail').value.trim(); if(!email){ $('#authStatus').textContent='Enter your email address.'; return; } if(!supabaseClient){ $('#authStatus').textContent='Account service is temporarily unavailable.'; return; } $('#authSend').disabled=true; $('#authStatus').textContent='Sending secure sign-in link…'; const {error}=await supabaseClient.auth.signInWithOtp({email, options:{emailRedirectTo:window.location.origin}}); $('#authStatus').textContent=error ? error.message : 'Check your email for the secure sign-in link.'; $('#authSend').disabled=false; });
+  $('#authSend').addEventListener('click', async ()=>{
+    const email=$('#authEmail').value.trim();
+    if(!email){ $('#authStatus').textContent='Enter your email address.'; return; }
+    if(!supabaseClient){ $('#authStatus').textContent='Account service is temporarily unavailable.'; return; }
+    localStorage.setItem('noticeRescueAuthEmail',email);
+    $('#authSend').disabled=true;
+    $('#authStatus').textContent='Sending a fresh secure sign-in link…';
+    const {error}=await supabaseClient.auth.signInWithOtp({
+      email,
+      options:{emailRedirectTo:window.location.origin, shouldCreateUser:true}
+    });
+    $('#authStatus').textContent=error
+      ? error.message
+      : 'Fresh link sent. Use the newest email only, and open the link once in the same browser.';
+    $('#authSend').disabled=false;
+  });
   async function saveCaseAndContinue() {
  const session=await getSession(); if(!session){ await openAuth(); return; }
  const paidStatus=$('#paidStatus'); const file=$('#noticeFile')?.files?.[0];
@@ -95,6 +117,9 @@ if (typeof document !== 'undefined') {
     const {data,error}=await supabaseClient.auth.getSession();
     const session=data?.session||null;
     $('#accountBtn').textContent=session?'My case':'Sign in';
+    if(session){
+      $('#authModal').classList.add('hidden');
+    }
     if(session && showMessage){
       $('#authBanner').classList.remove('hidden');
       $('#authBannerTitle').textContent='You are signed in.';
@@ -124,14 +149,26 @@ if (typeof document !== 'undefined') {
     if(payment?.status==='paid'){ $('#paymentTitle').textContent='Review payment verified'; $('#paymentStatus').textContent='Your £39 payment is recorded. Your private case is now queued for review.'; }
     else { $('#paymentTitle').textContent='Payment still verifying'; $('#paymentStatus').textContent='We have your return from checkout, but the payment record is not marked paid yet. Do not pay again; the system will reconcile the webhook.'; }
   }
-  supabaseClient?.auth.onAuthStateChange((_event, session)=>{
+  supabaseClient?.auth.onAuthStateChange((event, session)=>{
     $('#accountBtn').textContent=session?'My case':'Sign in';
-    if(session) verifyPaymentReturn();
+    if(session){
+      $('#authModal').classList.add('hidden');
+      $('#authStatus').textContent='';
+      verifyPaymentReturn();
+    } else if(event==='SIGNED_OUT'){
+      $('#accountBtn').textContent='Sign in';
+    }
   });
   setDefaultDates();
   renderClock();
-  const redirectedFromAuth = /access_token=|refresh_token=|code=|error_description=/.test(window.location.hash + window.location.search);
+  const authUrl = window.location.hash + window.location.search;
+  const authError = new URLSearchParams(window.location.search).get('error_description') || new URLSearchParams(window.location.hash.substring(1)).get('error_description');
+  const redirectedFromAuth = /access_token=|refresh_token=|code=|error=|error_description=/.test(authUrl);
   refreshAuthUi(redirectedFromAuth);
+  if(authError){
+    openAuth(false);
+    $('#authStatus').textContent='The previous sign-in link was rejected or has already been used. Send a fresh link below.';
+  }
   verifyPaymentReturn();
 }
 if (typeof module !== 'undefined') module.exports = {deadlineFor,calculateResult,parseDate,addDays,diffDays};
