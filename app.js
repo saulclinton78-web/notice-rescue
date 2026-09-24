@@ -42,7 +42,36 @@ if (typeof document !== 'undefined') {
   async function openAuth() { $('#authModal').classList.remove('hidden'); $('#authEmail').focus(); }
   $('#accountBtn').addEventListener('click', openAuth); $('#authClose').addEventListener('click', ()=>$('#authModal').classList.add('hidden')); $('#authModal').addEventListener('click', e=>{ if(e.target.id==='authModal') $('#authModal').classList.add('hidden'); });
   $('#authSend').addEventListener('click', async ()=>{ const email=$('#authEmail').value.trim(); if(!email){ $('#authStatus').textContent='Enter your email address.'; return; } if(!supabaseClient){ $('#authStatus').textContent='Account service is temporarily unavailable.'; return; } $('#authSend').disabled=true; $('#authStatus').textContent='Sending secure sign-in link…'; const {error}=await supabaseClient.auth.signInWithOtp({email, options:{emailRedirectTo:window.location.origin}}); $('#authStatus').textContent=error ? error.message : 'Check your email for the secure sign-in link.'; $('#authSend').disabled=false; });
-  async function saveCaseAndContinue() { const session=await getSession(); if(!session){ await openAuth(); return; } const input={notice:STATE.notice,noticeDate:$('#noticeDate').value,today:todayISO(),reason:$('#reason').value,filedDate:$('#filedDate').value}; const result=calculateResult(input); const payload={owner_id:session.user.id,status:result.kind==='unsupported'?'escalated':'classified',notice_class:STATE.notice,notice_title:result.title,issue_date:input.noticeDate||null,deadline_date:result.deadline?iso(result.deadline):null,deadline_basis:result.deadline?'30-day direct-tax appeal/contact window':'unsupported',user_facts:input,assessment:result}; const {data,error}=await supabaseClient.from('cases').insert(payload).select('id').single(); if(error){ alert('We could not save the case yet. Please try again.'); return; } alert(`Case saved securely. Reference: ${data.id.slice(0,8).toUpperCase()}`); }
+  async function saveCaseAndContinue() {
+ const session=await getSession(); if(!session){ await openAuth(); return; }
+ const paidStatus=$('#paidStatus'); const file=$('#noticeFile')?.files?.[0];
+ if(!file){ paidStatus.textContent='Please upload the HMRC notice first.'; $('#noticeFile').focus(); return; }
+ if(file.size>12*1024*1024){ paidStatus.textContent='That file is too large. Please use a file under 12MB.'; return; }
+ const input={notice:STATE.notice,noticeDate:$('#noticeDate').value,today:todayISO(),reason:$('#reason').value,filedDate:$('#filedDate').value};
+ const result=calculateResult(input);
+ const payload={owner_id:session.user.id,status:result.kind==='unsupported'?'escalated':'classified',notice_class:STATE.notice,notice_title:result.title,issue_date:input.noticeDate||null,deadline_date:result.deadline?iso(result.deadline):null,deadline_basis:result.deadline?'30-day direct-tax appeal/contact window':'unsupported',user_facts:input,assessment:result};
+ paidStatus.textContent='Creating your private case…';
+ const {data,error}=await supabaseClient.from('cases').insert(payload).select('id').single();
+ if(error){ paidStatus.textContent='We could not create the case yet. Please try again.'; return; }
+ const caseId=data.id;
+ const safeName=file.name.replace(/[^a-zA-Z0-9._-]/g,'_');
+ const path=`${session.user.id}/${caseId}/${Date.now()}-${safeName}`;
+ const {error:uploadError}=await supabaseClient.storage.from('case-documents').upload(path,file,{contentType:file.type||'application/octet-stream',upsert:false});
+ if(uploadError){ await supabaseClient.from('cases').delete().eq('id',caseId).eq('owner_id',session.user.id); paidStatus.textContent='The document could not be securely uploaded. Please try again.'; return; }
+ const {error:docError}=await supabaseClient.from('case_documents').insert({case_id:caseId,owner_id:session.user.id,storage_path:path,filename:file.name,mime_type:file.type||null,file_size:file.size,document_role:'notice',extraction_status:'pending'});
+ if(docError){ paidStatus.textContent='The file uploaded, but we could not finish the case record. Please contact support.'; return; }
+ await supabaseClient.from('case_events').insert({case_id:caseId,owner_id:session.user.id,event_type:'notice_uploaded',event_data:{filename:file.name,size:file.size}});
+ paidStatus.textContent='Opening secure checkout…';
+ const {data:{session:activeSession}}=await supabaseClient.auth.getSession();
+ const fnUrl=`${SUPABASE_URL}/functions/v1/create-checkout-session`;
+ const checkout=await fetch(fnUrl,{method:'POST',headers:{'Content-Type':'application/json','Authorization':`Bearer ${activeSession.access_token}`,'apikey':SUPABASE_PUBLISHABLE_KEY},body:JSON.stringify({case_id:caseId})});
+ const checkoutData=await checkout.json().catch(()=>({}));
+ if(!checkout.ok || !checkoutData.checkout_url){
+   paidStatus.textContent=checkoutData?.error==='payment_provider_not_configured'?'Secure checkout is not configured yet. Your private case is saved; we will finish payment setup before taking payment.':'We could not open secure checkout yet.';
+   return;
+ }
+ window.location.href=checkoutData.checkout_url;
+}
   $('#paidCta').addEventListener('click', saveCaseAndContinue); supabaseClient?.auth.onAuthStateChange((_event, session)=>{ $('#accountBtn').textContent=session?'My case':'Sign in'; }); setDefaultDates(); renderClock();
 }
 if (typeof module !== 'undefined') module.exports = {deadlineFor,calculateResult,parseDate,addDays,diffDays};
