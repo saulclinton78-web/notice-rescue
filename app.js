@@ -90,6 +90,25 @@ if (typeof document !== 'undefined') {
  }
  window.location.href=checkoutData.checkout_url;
 }
+  async function refreshAuthUi(showMessage=false){
+    if(!supabaseClient) return null;
+    const {data,error}=await supabaseClient.auth.getSession();
+    const session=data?.session||null;
+    $('#accountBtn').textContent=session?'My case':'Sign in';
+    if(session && showMessage){
+      $('#authBanner').classList.remove('hidden');
+      $('#authBannerTitle').textContent='You are signed in.';
+      $('#authBannerText').textContent='Your private Notice Rescue case area is ready.';
+    } else if(!session && showMessage){
+      $('#authBanner').classList.remove('hidden');
+      $('#authBannerTitle').textContent='Sign-in did not complete.';
+      $('#authBannerText').textContent=error?.message || 'The link may have expired or the redirect settings may need checking.';
+      $('#authBanner').style.background='#faeaea';
+      $('#authBanner').style.color='#6f1d1d';
+    }
+    return session;
+  }
+  $('#authBannerClose').addEventListener('click', ()=>$('#authBanner').classList.add('hidden'));
   $('#paidCta').addEventListener('click', saveCaseAndContinue);
   $('#paymentClose').addEventListener('click', ()=>$('#paymentModal').classList.add('hidden'));
   $('#paymentModal').addEventListener('click', e=>{ if(e.target.id==='paymentModal') $('#paymentModal').classList.add('hidden'); });
@@ -105,7 +124,14 @@ if (typeof document !== 'undefined') {
     if(payment?.status==='paid'){ $('#paymentTitle').textContent='Review payment verified'; $('#paymentStatus').textContent='Your £39 payment is recorded. Your private case is now queued for review.'; }
     else { $('#paymentTitle').textContent='Payment still verifying'; $('#paymentStatus').textContent='We have your return from checkout, but the payment record is not marked paid yet. Do not pay again; the system will reconcile the webhook.'; }
   }
-  supabaseClient?.auth.onAuthStateChange((_event, session)=>{ $('#accountBtn').textContent=session?'My case':'Sign in'; if(session) verifyPaymentReturn(); });
-  setDefaultDates(); renderClock(); verifyPaymentReturn();
+  supabaseClient?.auth.onAuthStateChange((_event, session)=>{
+    $('#accountBtn').textContent=session?'My case':'Sign in';
+    if(session) verifyPaymentReturn();
+  });
+  setDefaultDates();
+  renderClock();
+  const redirectedFromAuth = /access_token=|refresh_token=|code=|error_description=/.test(window.location.hash + window.location.search);
+  refreshAuthUi(redirectedFromAuth);
+  verifyPaymentReturn();
 }
 if (typeof module !== 'undefined') module.exports = {deadlineFor,calculateResult,parseDate,addDays,diffDays};
