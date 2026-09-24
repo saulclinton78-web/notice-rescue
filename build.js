@@ -1,3 +1,5 @@
+// Production build gate for Vercel.
+// Kept intentionally dependency-free so static deployment cannot fail on missing build tooling.
 const fs = require('fs');
 const required = ['index.html','app.js','styles.css','vercel.json'];
 const missing = required.filter(f => !fs.existsSync(f));
