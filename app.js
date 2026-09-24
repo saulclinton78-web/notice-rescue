@@ -90,6 +90,22 @@ if (typeof document !== 'undefined') {
  }
  window.location.href=checkoutData.checkout_url;
 }
-  $('#paidCta').addEventListener('click', saveCaseAndContinue); supabaseClient?.auth.onAuthStateChange((_event, session)=>{ $('#accountBtn').textContent=session?'My case':'Sign in'; }); setDefaultDates(); renderClock();
+  $('#paidCta').addEventListener('click', saveCaseAndContinue);
+  $('#paymentClose').addEventListener('click', ()=>$('#paymentModal').classList.add('hidden'));
+  $('#paymentModal').addEventListener('click', e=>{ if(e.target.id==='paymentModal') $('#paymentModal').classList.add('hidden'); });
+  async function verifyPaymentReturn(){
+    const params=new URLSearchParams(location.search);
+    if(params.get('payment')!=='success' || !params.get('case_id') || !supabaseClient) return;
+    $('#paymentModal').classList.remove('hidden');
+    const session=await getSession();
+    if(!session){ $('#paymentStatus').textContent='Sign in to verify the payment against your private case.'; return; }
+    const caseId=params.get('case_id');
+    const {data:payment,error}=await supabaseClient.from('payments').select('status,paid_at,amount_pence').eq('case_id',caseId).maybeSingle();
+    if(error){ $('#paymentStatus').textContent='We could not verify the payment record yet. Do not pay again; try again shortly.'; return; }
+    if(payment?.status==='paid'){ $('#paymentTitle').textContent='Review payment verified'; $('#paymentStatus').textContent='Your £39 payment is recorded. Your private case is now queued for review.'; }
+    else { $('#paymentTitle').textContent='Payment still verifying'; $('#paymentStatus').textContent='We have your return from checkout, but the payment record is not marked paid yet. Do not pay again; the system will reconcile the webhook.'; }
+  }
+  supabaseClient?.auth.onAuthStateChange((_event, session)=>{ $('#accountBtn').textContent=session?'My case':'Sign in'; if(session) verifyPaymentReturn(); });
+  setDefaultDates(); renderClock(); verifyPaymentReturn();
 }
 if (typeof module !== 'undefined') module.exports = {deadlineFor,calculateResult,parseDate,addDays,diffDays};
