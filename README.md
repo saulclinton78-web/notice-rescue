@@ -1,10 +1,12 @@
 # Notice Rescue
+
 A source-led UK HMRC penalty and decision-support product.
 
-## Development
-- `npm run build` validates the production static bundle.
-- `npm test` runs deterministic deadline regression tests.
-- `npm run serve` starts the local server when used with the development harness.
+## Production architecture
+- Static frontend deployed on Vercel.
+- Supabase provides authentication, private case storage, document storage and case events.
+- Payment workflow is implemented behind authenticated Supabase Edge Functions.
+- No HMRC contact is automated.
 
-## Production
-The site is designed for Vercel static deployment. Supabase is the production case/auth backend.
+## Deployment
+This repository intentionally has no Node framework/build configuration. It is a static HTML/CSS/JavaScript site.
