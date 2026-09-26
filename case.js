@@ -32,7 +32,7 @@ async function startPaidReview(){
   const file=$('#caseFile')?.files?.[0]; const status=$('#reviewStatus');
   if(!file){status.textContent='Choose the HMRC notice first.';return;}
   if(file.size>12*1024*1024){status.textContent='That file is too large. Please use a file under 12MB.';return;}
-  const pending=JSON.parse(sessionStorage.getItem('noticeRescuePendingCase')||'null');
+  const pending=JSON.parse(localStorage.getItem('noticeRescuePendingCase')||'null');
   if(!pending){status.textContent='The free check details are no longer available. Start a new check and come back here.';return;}
   status.textContent='Creating your private case…';
   const payload={
@@ -61,7 +61,7 @@ async function startPaidReview(){
   const resp=await fetch(`${SUPABASE_URL}/functions/v1/create-checkout-session`,{method:'POST',headers:{'Content-Type':'application/json','Authorization':`Bearer ${active.access_token}`,'apikey':SUPABASE_PUBLISHABLE_KEY},body:JSON.stringify({case_id:caseId})});
   const body=await resp.json().catch(()=>({}));
   if(!resp.ok||!body.checkout_url){status.textContent=body.error==='payment_provider_not_configured'?'Payment is not connected yet. Your private case is saved — no money has been taken.':'We could not open checkout yet.';await loadCases(active);return;}
-  sessionStorage.removeItem('noticeRescuePendingCase'); sessionStorage.removeItem('noticeRescueAuthIntent');
+  localStorage.removeItem('noticeRescuePendingCase'); localStorage.removeItem('noticeRescueAuthIntent');
   location.href=body.checkout_url;
 }
 
@@ -71,7 +71,7 @@ async function boot(){
   if(!s){showNotice('You need to sign in to view your private cases.','error');setTimeout(()=>location.href='/',1200);return;}
   $('#signOutBtn').addEventListener('click',async()=>{await sb.auth.signOut();location.href='/';});
   const pending=JSON.parse(sessionStorage.getItem('noticeRescuePendingCase')||'null');
-  const intent=sessionStorage.getItem('noticeRescueAuthIntent');
+  const intent=localStorage.getItem('noticeRescueAuthIntent');
   if((intent==='resume-review'||new URLSearchParams(location.search).get('resume')==='review')&&pending){
     $('#resumePanel').classList.remove('hidden');
   }
