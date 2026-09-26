@@ -1,0 +1,86 @@
+const SUPABASE_URL='https://gdxavpuhaevplwanutfo.supabase.co';
+const SUPABASE_PUBLISHABLE_KEY='sb_publishable_P_5JOkz_7eA9WV9-UY_Gow_JzX4WftM';
+const sb=(typeof window!=='undefined'&&window.supabase)?window.supabase.createClient(SUPABASE_URL,SUPABASE_PUBLISHABLE_KEY):null;
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#039;'}[c]));
+const fmtDate=v=>v?new Intl.DateTimeFormat('en-GB',{day:'numeric',month:'long',year:'numeric'}).format(new Date(v+'T00:00:00')):'—';
+
+async function session(){ if(!sb)return null; const {data}=await sb.auth.getSession(); return data?.session||null; }
+
+function showNotice(text,type='info'){
+  const el=$('#caseNotice'); el.textContent=text; el.className='case-notice '+type; if(text)el.classList.remove('hidden');
+}
+
+async function loadCases(s){
+  const list=$('#casesList');
+  const {data,error}=await sb.from('cases').select('id,status,notice_class,notice_title,issue_date,deadline_date,amount_pence,currency,created_at,updated_at').order('created_at',{ascending:false});
+  if(error){ list.innerHTML='<div class="case-empty"><h2>We could not load your cases.</h2><p>Please refresh and try again.</p></div>'; return; }
+  if(!data?.length){ list.innerHTML='<div class="case-empty"><p class="eyebrow-small">Nothing saved yet</p><h2>Your first case starts with the letter.</h2><p>Use the free checker to understand the notice, then save it here when you are ready.</p><a class="quiet-link" href="/">Start with my notice →</a></div>'; return; }
+  list.innerHTML='<div class="case-list-head"><p class="eyebrow-small">Your saved work</p><span>'+data.length+' case'+(data.length===1?'':'s')+'</span></div>'+data.map(c=>{
+    const status=c.status==='paid'?'Review paid':c.status==='classified'?'Waiting for review':c.status==='escalated'?'Human review':'In progress';
+    const tone=c.status==='paid'?'green':c.status==='escalated'?'amber':'neutral';
+    return `<article class="case-card">
+      <div class="case-card-top"><div><span class="case-ref">NR-${c.id.slice(0,8).toUpperCase()}</span><h2>${esc(c.notice_title||'HMRC notice')}</h2></div><span class="case-status ${tone}">${status}</span></div>
+      <div class="case-meta"><span><b>Notice date</b>${fmtDate(c.issue_date)}</span><span><b>Deadline</b>${fmtDate(c.deadline_date)}</span><span><b>Opened</b>${new Intl.DateTimeFormat('en-GB',{day:'numeric',month:'short',year:'numeric'}).format(new Date(c.created_at))}</span></div>
+      <div class="case-card-foot"><span>${c.status==='paid'?'Your review is in the queue.':'The case is saved privately to your account.'}</span><a href="#" data-case-id="${c.id}" class="case-link" >View case →</a></div>
+    </article>`;
+  }).join('');
+}
+
+async function startPaidReview(){
+  const s=await session(); if(!s){showNotice('Your sign-in session is no longer active. Please sign in again.','error');return;}
+  const file=$('#caseFile')?.files?.[0]; const status=$('#reviewStatus');
+  if(!file){status.textContent='Choose the HMRC notice first.';return;}
+  if(file.size>12*1024*1024){status.textContent='That file is too large. Please use a file under 12MB.';return;}
+  const pending=JSON.parse(sessionStorage.getItem('noticeRescuePendingCase')||'null');
+  if(!pending){status.textContent='The free check details are no longer available. Start a new check and come back here.';return;}
+  status.textContent='Creating your private case…';
+  const payload={
+    owner_id:s.user.id,
+    status:'classified',
+    notice_class:pending.notice,
+    notice_title:pending.notice==='sa-late-filing'?'Self Assessment late-filing penalty':pending.notice==='mtd-late-submission'?'Making Tax Digital late-submission penalty':pending.notice==='mtd-late-payment'?'Making Tax Digital late-payment penalty':'HMRC notice',
+    issue_date:pending.noticeDate||null,
+    deadline_date:pending.noticeDeadline||null,
+    deadline_basis:pending.noticeDeadline?'notice-stated date plus rules verification':'reference calculation only',
+    user_facts:pending,
+    assessment:pending.assessment||null
+  };
+  const {data,error}=await sb.from('cases').insert(payload).select('id').single();
+  if(error){status.textContent='We could not create the case yet. Please try again.';return;}
+  const caseId=data.id;
+  const safeName=file.name.replace(/[^a-zA-Z0-9._-]/g,'_');
+  const path=`${s.user.id}/${caseId}/${Date.now()}-${safeName}`;
+  const {error:ue}=await sb.storage.from('case-documents').upload(path,file,{contentType:file.type||'application/octet-stream',upsert:false});
+  if(ue){await sb.from('cases').delete().eq('id',caseId).eq('owner_id',s.user.id);status.textContent='The notice could not be uploaded securely. Please try again.';return;}
+  const {error:de}=await sb.from('case_documents').insert({case_id:caseId,owner_id:s.user.id,storage_path:path,filename:file.name,mime_type:file.type||null,file_size:file.size,document_role:'notice',extraction_status:'pending'});
+  if(de){status.textContent='The notice uploaded, but we could not finish the case record.';return;}
+  await sb.from('case_events').insert({case_id:caseId,owner_id:s.user.id,event_type:'notice_uploaded',event_data:{filename:file.name,size:file.size}});
+  status.textContent='Opening secure checkout…';
+  const active=await session();
+  const resp=await fetch(`${SUPABASE_URL}/functions/v1/create-checkout-session`,{method:'POST',headers:{'Content-Type':'application/json','Authorization':`Bearer ${active.access_token}`,'apikey':SUPABASE_PUBLISHABLE_KEY},body:JSON.stringify({case_id:caseId})});
+  const body=await resp.json().catch(()=>({}));
+  if(!resp.ok||!body.checkout_url){status.textContent=body.error==='payment_provider_not_configured'?'Payment is not connected yet. Your private case is saved — no money has been taken.':'We could not open checkout yet.';await loadCases(active);return;}
+  sessionStorage.removeItem('noticeRescuePendingCase'); sessionStorage.removeItem('noticeRescueAuthIntent');
+  location.href=body.checkout_url;
+}
+
+async function boot(){
+  if(!sb){showNotice('Account service is temporarily unavailable.','error');return;}
+  const s=await session();
+  if(!s){showNotice('You need to sign in to view your private cases.','error');setTimeout(()=>location.href='/',1200);return;}
+  $('#signOutBtn').addEventListener('click',async()=>{await sb.auth.signOut();location.href='/';});
+  const pending=JSON.parse(sessionStorage.getItem('noticeRescuePendingCase')||'null');
+  const intent=sessionStorage.getItem('noticeRescueAuthIntent');
+  if((intent==='resume-review'||new URLSearchParams(location.search).get('resume')==='review')&&pending){
+    $('#resumePanel').classList.remove('hidden');
+  }
+  $('#startReviewBtn').addEventListener('click',startPaidReview);
+  const params=new URLSearchParams(location.search);
+  if(params.get('payment')==='success'&&params.get('case_id')){
+    const {data:p}=await sb.from('payments').select('status,paid_at,amount_pence').eq('case_id',params.get('case_id')).maybeSingle();
+    showNotice(p?.status==='paid'?'Payment received. Your review is now in the queue.':'We have your return from checkout. The payment record is still catching up; do not pay again.','success');
+  }
+  await loadCases(s);
+}
+boot();
