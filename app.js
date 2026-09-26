@@ -65,7 +65,7 @@ if (typeof document !== 'undefined') {
     }
     $('#authEmail').focus();
   }
-  $('#accountBtn').addEventListener('click', openAuth); $('#authClose').addEventListener('click', ()=>$('#authModal').classList.add('hidden')); $('#authModal').addEventListener('click', e=>{ if(e.target.id==='authModal') $('#authModal').classList.add('hidden'); });
+  $('#accountBtn').addEventListener('click', async ()=>{ const s=await getSession(); if(s){ location.href='/case.html'; } else { sessionStorage.setItem('noticeRescueAuthIntent','case'); openAuth(); } }); $('#authClose').addEventListener('click', ()=>$('#authModal').classList.add('hidden')); $('#authModal').addEventListener('click', e=>{ if(e.target.id==='authModal') $('#authModal').classList.add('hidden'); });
   let authCooldownTimer=null;
   function startAuthCooldown(seconds){
     clearInterval(authCooldownTimer);
@@ -124,7 +124,16 @@ if (typeof document !== 'undefined') {
     }
   });
   async function saveCaseAndContinue() {
- const session=await getSession(); if(!session){ await openAuth(); return; }
+ const session=await getSession();
+ if(!session){
+   const input={notice:STATE.notice,noticeDate:$('#noticeDate').value,noticeDeadline:$('#noticeDeadline').value,today:todayISO(),reason:$('#reason').value,filedDate:$('#filedDate').value};
+   const assessment=calculateResult(input);
+   sessionStorage.setItem('noticeRescuePendingCase',JSON.stringify({...input,assessment}));
+   sessionStorage.setItem('noticeRescueAuthIntent','resume-review');
+   await openAuth();
+   $('#authStatus').textContent='After you sign in, you will return to your private case page to upload the notice.';
+   return;
+ }
  const paidStatus=$('#paidStatus'); const file=$('#noticeFile')?.files?.[0];
  if(!file){ paidStatus.textContent='Please upload the HMRC notice first.'; $('#noticeFile').focus(); return; }
  if(file.size>12*1024*1024){ paidStatus.textContent='That file is too large. Please use a file under 12MB.'; return; }
@@ -195,6 +204,15 @@ if (typeof document !== 'undefined') {
     if(session){
       $('#authModal').classList.add('hidden');
       $('#authStatus').textContent='';
+      const intent=sessionStorage.getItem('noticeRescueAuthIntent');
+      if(intent==='resume-review'){
+        location.href='/case.html?resume=review';
+        return;
+      }
+      if(intent==='case'){
+        location.href='/case.html';
+        return;
+      }
       verifyPaymentReturn();
     } else if(event==='SIGNED_OUT'){
       $('#accountBtn').textContent='Sign in';
