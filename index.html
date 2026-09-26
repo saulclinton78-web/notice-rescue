@@ -3,39 +3,284 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <meta name="description" content="Notice Rescue — a source-led HMRC penalty and decision check for UK sole traders and microbusinesses." />
-  <meta name="theme-color" content="#102033" />
-  <title>Notice Rescue — understand your HMRC penalty</title>
+  <meta name="description" content="Notice Rescue helps UK sole traders and small businesses understand HMRC notices, check deadlines and prepare their next response." />
+  <meta name="theme-color" content="#f4efe6" />
+  <title>Notice Rescue — make sense of the HMRC letter</title>
   <link rel="stylesheet" href="styles.css" />
 </head>
 <body>
 <header class="topbar">
   <div class="wrap nav">
-    <a class="brand" href="#top" aria-label="Notice Rescue home"><span class="brand-mark">NR</span><span>Notice Rescue</span></a>
-    <nav aria-label="Primary"><a href="#checker">Check a notice</a><a href="#how">How it works</a><button class="nav-account" id="accountBtn" type="button">Sign in</button></nav>
+    <a class="brand" href="#top" aria-label="Notice Rescue home">
+      <span class="brand-mark">NR</span>
+      <span class="brand-copy"><strong>Notice Rescue</strong><small>HMRC case help</small></span>
+    </a>
+    <nav aria-label="Primary">
+      <a href="#checker">Start with the letter</a>
+      <a href="#how">How it works</a>
+      <button class="nav-account" id="accountBtn" type="button">Sign in</button>
+    </nav>
   </div>
 </header>
-<div class="auth-banner hidden" id="authBanner" role="status" aria-live="polite"><div class="wrap"><strong id="authBannerTitle"></strong><span id="authBannerText"></span><button id="authBannerClose" type="button">Dismiss</button></div></div>
+
+<div class="auth-banner hidden" id="authBanner" role="status" aria-live="polite">
+  <div class="wrap">
+    <strong id="authBannerTitle"></strong>
+    <span id="authBannerText"></span>
+    <button id="authBannerClose" type="button">Dismiss</button>
+  </div>
+</div>
+
 <main id="top">
-  <section class="hero"><div class="wrap hero-grid"><div><div class="eyebrow">HMRC penalty & decision check</div><h1>Know what your HMRC notice means — and what to do next.</h1><p class="hero-copy">Upload nothing. Start with the notice date and a few facts. Get the critical deadline, supported route, evidence list and the official HMRC sources behind the answer.</p><div class="hero-actions"><a class="primary" href="#checker">Start the free check</a><a class="text-link" href="#how">See how it works →</a></div><div class="trust-row"><span>Deadline-first</span><span>Official-source led</span><span>No automatic HMRC contact</span></div></div><div class="hero-card" aria-label="Notice Rescue principles"><div class="mini-label">Designed around the high-risk steps</div><div class="hero-result"><span class="dot"></span><div><strong>Clock</strong><br><span>deterministic date calculation</span></div></div><div class="hero-result"><span class="dot"></span><div><strong>Route</strong><br><span>appeal · pay · ask · escalate</span></div></div><div class="hero-result"><span class="dot"></span><div><strong>Evidence</strong><br><span>what supports your explanation</span></div></div><div class="hero-result"><span class="dot"></span><div><strong>Boundary</strong><br><span>unsupported cases stop safely</span></div></div></div></div></section>
-  <section class="checker" id="checker"><div class="wrap"><div class="section-head"><div><div class="eyebrow">Free notice check</div><h2>Three minutes to a safer next step.</h2></div><span class="progress" id="progress">Step 1 of 4</span></div>
-    <div class="step-grid">
-      <section class="panel" data-step="1"><div class="step"><span>1</span> Identify the notice</div><h3>What did HMRC send you?</h3><p class="muted">Choose the closest match. Anything outside this scope is deliberately routed out.</p><div class="option-grid" role="radiogroup" aria-label="Notice type">
-        <button class="option active" data-notice="sa-late-filing" type="button"><strong>Self Assessment late-filing penalty</strong><span>Initial £100 penalty and later late-filing charges.</span></button>
-        <button class="option" data-notice="mtd-late-submission" type="button"><strong>Making Tax Digital late-submission penalty</strong><span>Penalty points or a £200 penalty under the new regime.</span></button>
-        <button class="option" data-notice="mtd-late-payment" type="button"><strong>Making Tax Digital late-payment penalty</strong><span>Penalty amount linked to how long payment is late.</span></button>
-        <button class="option" data-notice="other" type="button"><strong>Something else</strong><span>Not supported yet — safer to stop and route to a professional.</span></button>
-      </div></section>
-      <section class="panel" data-step="2"><div class="step"><span>2</span> Set the clock</div><h3>When was the penalty issued?</h3><label for="noticeDate">Penalty notice / decision date</label><input id="noticeDate" type="date" inputmode="numeric" /><label for="noticeDeadline">Appeal-by date printed on your notice</label><input id="noticeDeadline" type="date" inputmode="numeric" /><p class="micro">The date printed on your HMRC notice is the controlling customer-facing date. We calculate a reference date separately and flag any mismatch.</p><div class="deadline-box" id="deadlineBox"><div><strong>Critical date</strong><span id="deadlineText">Enter the notice date.</span></div><span class="clock-chip" id="clockChip">—</span></div></section>
+  <section class="hero">
+    <div class="wrap hero-grid">
+      <div class="hero-copy-block">
+        <p class="kicker">A calmer way to deal with an HMRC notice</p>
+        <h1>Received a penalty from HMRC? <em>Start with the letter.</em></h1>
+        <p class="hero-lede">Tell us what you've been sent and the date on it. We'll help you work out the deadline, what the notice is saying, and what you need before you reply.</p>
+        <div class="hero-actions">
+          <a class="primary hero-cta" href="#checker">Check my notice <span>→</span></a>
+          <a class="quiet-link" href="#how">See how we keep the risky bits in check</a>
+        </div>
+        <div class="quiet-trust">
+          <span><b>01</b> Your notice stays the starting point</span>
+          <span><b>02</b> Dates are checked separately</span>
+          <span><b>03</b> We stop when the case is unclear</span>
+        </div>
+      </div>
+
+      <div class="notice-scene" aria-label="Illustration showing how Notice Rescue works">
+        <div class="scene-note">Example case · not an HMRC document</div>
+        <div class="notice-paper">
+          <div class="paper-header">
+            <span>HMRC notice</span>
+            <span>Case note</span>
+          </div>
+          <div class="paper-title">What matters on the page</div>
+          <div class="paper-rule"></div>
+          <div class="paper-row"><span>Issued</span><strong>24 September</strong></div>
+          <div class="paper-row"><span>Appeal by</span><strong class="marked">24 October</strong></div>
+          <div class="paper-row"><span>Amount</span><strong>£100</strong></div>
+          <div class="paper-note"><b>Our check</b><br>We compare the date on the notice with the applicable rule, then show you what to do next.</div>
+          <div class="paper-ref">NR · deadline check</div>
+        </div>
+        <div class="scene-stamp"><span>START HERE</span><small>the document, not the chatbot</small></div>
+      </div>
     </div>
-    <section class="panel wide" data-step="3"><div class="step"><span>3</span> Tell us what happened</div><div class="facts-grid"><div><label for="reason">Closest reason</label><select id="reason"><option value="hospital">Unexpected hospital stay / serious illness</option><option value="death">Death or serious illness of a close relative</option><option value="system">HMRC online service / computer or software failure</option><option value="post">Unpredictable postal delay</option><option value="disability">Disability or mental-health related delay</option><option value="agent">Someone else failed to send the return</option><option value="ignorance">Unaware of / misunderstood the obligation</option><option value="money">Not enough money to pay</option><option value="mistake">Mistake on the return</option><option value="other">Other / not sure</option></select></div><div><label for="filedDate">When did you submit the return?</label><input id="filedDate" type="date" inputmode="numeric" /><p class="micro">Optional. For the Self Assessment route this helps show how far the filing was delayed.</p></div></div><div class="notice" id="scopeNotice"><strong>Safety boundary:</strong> the date printed on your HMRC notice remains the customer-facing deadline. We use the rules calculation as a verification check, not as a substitute for the notice.</div><button class="primary full" id="checkBtn" type="button">Run my notice check</button><p class="privacy-note">Prototype mode: this free check runs in your browser. It does not upload a tax document.</p></section>
-    <section class="panel hidden" id="results" data-step="4" aria-live="polite"><div class="result-head"><div><div class="status-pill" id="statusPill">CHECK COMPLETE</div><h3 id="resultTitle">Your next step</h3><p id="resultSummary"></p></div><button class="link-button" id="resetBtn" type="button">Start again</button></div><div class="result-cards"><div class="result-card"><span class="mini-label">Critical date</span><strong id="resultDeadline">—</strong><span id="deadlineStatus"></span></div><div class="result-card"><span class="mini-label">Action path</span><strong id="resultPath">—</strong><span id="pathNote"></span></div><div class="result-card"><span class="mini-label">Rule context</span><strong id="penaltyContext">—</strong><span>Based only on the information entered.</span></div></div><div class="result-columns"><div><h4>Evidence to gather</h4><ul id="evidenceList"></ul><h4>What to avoid</h4><ul id="avoidList"></ul></div><aside class="offer"><div class="mini-label">Next stage</div><h4>Notice Review · £39</h4><p>For cases inside our supported scope, the paid review is designed to turn the free check into a structured response pack.</p><ul><li>Notice + chronology</li><li>Evidence map</li><li>Source ledger</li><li>Draft response wording</li><li>Follow-up checklist</li></ul><label for="noticeFile">Upload your HMRC notice</label><input id="noticeFile" type="file" accept=".pdf,image/png,image/jpeg,.doc,.docx" /><p class="micro">Your file is stored privately in your case. Do not upload documents that are not yours or that contain unrelated people’s data.</p><button class="secondary full" id="paidCta" type="button">Continue to secure £39 checkout</button><p class="tiny" id="paidStatus">Your review is created as a private case before payment.</p></aside></div><div class="sources"><h4>Official sources used</h4><div id="sourceList"></div></div><div class="print-actions"><button class="secondary" id="printBtn" type="button">Print / save this check</button></div></section>
-  </div></section>
-  <section class="how" id="how"><div class="wrap"><div class="eyebrow">The product, not a chatbot</div><h2>Every high-risk step gets a guardrail.</h2><div class="how-grid"><div><strong>Deterministic deadline engine</strong><span>Dates are calculated by code, not guessed by the language model.</span></div><div><strong>Official-source ledger</strong><span>Substantive rules link to dated GOV.UK sources.</span></div><div><strong>Safe refusal</strong><span>Unsupported and ambiguous cases stop rather than improvise.</span></div><div><strong>User approval</strong><span>No automatic HMRC contact or invented evidence.</span></div></div><div class="footnote">Notice Rescue is decision-support and document-preparation tooling. It is not tax advice, legal advice, or HMRC.</div></div></section>
+  </section>
+
+  <section class="principles">
+    <div class="wrap principles-grid">
+      <div><span class="section-no">01</span><strong>No clever guessing.</strong><p>We'd rather stop than give you a polished answer that the notice does not support.</p></div>
+      <div><span class="section-no">02</span><strong>No mystery answer.</strong><p>For the important parts, we show the HMRC material behind the explanation.</p></div>
+      <div><span class="section-no">03</span><strong>No surprise action.</strong><p>Nothing is sent to HMRC for you. You stay in control of the response.</p></div>
+    </div>
+  </section>
+
+  <section class="checker" id="checker">
+    <div class="wrap">
+      <div class="section-head">
+        <div>
+          <p class="kicker">Start with the letter</p>
+          <h2>A few details first. Then we'll show you what matters.</h2>
+          <p class="section-intro">You do not need to know the tax terminology. Pick the closest description and use the dates printed on your notice.</p>
+        </div>
+        <span class="progress" id="progress">Step 1 of 4</span>
+      </div>
+
+      <div class="step-grid">
+        <section class="panel panel-paper" data-step="1">
+          <div class="step"><span>1</span><div><small>First, what arrived?</small><strong>Choose the closest match</strong></div></div>
+          <p class="panel-lede">Not sure? That's fine. The last option is there for exactly that.</p>
+          <div class="option-grid" role="radiogroup" aria-label="Notice type">
+            <button class="option active" data-notice="sa-late-filing" type="button">
+              <span class="option-mark">A</span>
+              <span><strong>Self Assessment late-filing penalty</strong><small>The familiar £100 starting penalty, with further charges possible.</small></span>
+            </button>
+            <button class="option" data-notice="mtd-late-submission" type="button">
+              <span class="option-mark">B</span>
+              <span><strong>Making Tax Digital late-submission penalty</strong><small>Penalty points or a £200 penalty under the new regime.</small></span>
+            </button>
+            <button class="option" data-notice="mtd-late-payment" type="button">
+              <span class="option-mark">C</span>
+              <span><strong>Making Tax Digital late-payment penalty</strong><small>A penalty linked to how long the payment is late.</small></span>
+            </button>
+            <button class="option" data-notice="other" type="button">
+              <span class="option-mark">D</span>
+              <span><strong>Something else / I'm not sure</strong><small>We'll stop rather than force your notice into the wrong box.</small></span>
+            </button>
+          </div>
+        </section>
+
+        <section class="panel panel-paper" data-step="2">
+          <div class="step"><span>2</span><div><small>Next, find the dates</small><strong>Use the notice in front of you</strong></div></div>
+          <label for="noticeDate">Date on the notice</label>
+          <input id="noticeDate" type="date" inputmode="numeric" />
+          <label for="noticeDeadline">Appeal-by date printed on the notice</label>
+          <input id="noticeDeadline" type="date" inputmode="numeric" />
+          <p class="micro">We treat the date on your actual notice as the customer-facing deadline. A separate rule check is used to catch mismatches.</p>
+          <div class="deadline-box" id="deadlineBox">
+            <div><span class="eyebrow-small">The clock</span><strong id="deadlineText">Enter the date on the notice.</strong></div>
+            <span class="clock-chip" id="clockChip">—</span>
+          </div>
+        </section>
+      </div>
+
+      <section class="panel panel-paper wide" data-step="3">
+        <div class="step"><span>3</span><div><small>Then tell us the shape of the story</small><strong>What happened around the late filing or payment?</strong></div></div>
+        <div class="facts-grid">
+          <div>
+            <label for="reason">Closest reason</label>
+            <select id="reason">
+              <option value="hospital">Unexpected hospital stay / serious illness</option>
+              <option value="death">Death or serious illness of a close relative</option>
+              <option value="system">HMRC online service / computer or software failure</option>
+              <option value="post">Unpredictable postal delay</option>
+              <option value="disability">Disability or mental-health related delay</option>
+              <option value="agent">Someone else failed to send the return</option>
+              <option value="ignorance">Unaware of / misunderstood the obligation</option>
+              <option value="money">Not enough money to pay</option>
+              <option value="mistake">Mistake on the return</option>
+              <option value="other">Other / not sure</option>
+            </select>
+          </div>
+          <div>
+            <label for="filedDate">When did you submit the return?</label>
+            <input id="filedDate" type="date" inputmode="numeric" />
+            <p class="micro">Optional. For Self Assessment this helps put the delay on a simple timeline.</p>
+          </div>
+        </div>
+
+        <div class="notice notice-important" id="scopeNotice">
+          <span class="notice-mark">!</span>
+          <div><strong>One important boundary.</strong><br>We will not replace the date on your HMRC notice with a generic calculation. If the dates do not line up, we stop and tell you.</div>
+        </div>
+
+        <button class="primary full" id="checkBtn" type="button">Show me where I stand <span>→</span></button>
+        <p class="privacy-note">This free check happens in your browser. Nothing is uploaded until you choose the paid review.</p>
+      </section>
+
+      <section class="panel panel-paper hidden" id="results" data-step="4" aria-live="polite">
+        <div class="result-head">
+          <div>
+            <span class="status-pill" id="statusPill">REVIEWED</span>
+            <h3 id="resultTitle">Here's where you stand</h3>
+            <p id="resultSummary"></p>
+          </div>
+          <button class="link-button" id="resetBtn" type="button">Start again</button>
+        </div>
+
+        <div class="case-strip">
+          <div><span class="eyebrow-small">Case view</span><strong>Notice first. Then the clock. Then the evidence.</strong></div>
+          <span class="case-dot">NR</span>
+        </div>
+
+        <div class="result-cards">
+          <div class="result-card result-date"><span class="mini-label">The deadline</span><strong id="resultDeadline">—</strong><span id="deadlineStatus"></span></div>
+          <div class="result-card"><span class="mini-label">What to do next</span><strong id="resultPath">—</strong><span id="pathNote"></span></div>
+          <div class="result-card"><span class="mini-label">Rule context</span><strong id="penaltyContext">—</strong><span>Only based on the details entered.</span></div>
+        </div>
+
+        <div class="result-main">
+          <div class="result-story">
+            <div class="story-block">
+              <span class="eyebrow-small">What we need from you</span>
+              <h4>Evidence to gather</h4>
+              <ul id="evidenceList"></ul>
+            </div>
+            <div class="story-block caution">
+              <span class="eyebrow-small">A note from us</span>
+              <h4>What to avoid</h4>
+              <ul id="avoidList"></ul>
+            </div>
+          </div>
+
+          <aside class="offer">
+            <span class="eyebrow-small">When you want us to do the heavy lifting</span>
+            <h4>Notice Review <span>£39</span></h4>
+            <p>Upload the actual notice and we'll turn this first check into a proper case file: the deadline, the relevant HMRC material, an evidence map and a clear next-action plan.</p>
+            <div class="offer-lines">
+              <span>Notice + chronology</span>
+              <span>Deadline verification</span>
+              <span>Evidence map</span>
+              <span>Source record</span>
+              <span>Draft response wording</span>
+            </div>
+            <label for="noticeFile">Your HMRC notice</label>
+            <input id="noticeFile" type="file" accept=".pdf,image/png,image/jpeg,.doc,.docx" />
+            <p class="micro">Stored privately in your case. Nothing is sent to HMRC for you.</p>
+            <button class="secondary full" id="paidCta" type="button">Open my £39 case <span>→</span></button>
+            <p class="tiny" id="paidStatus">Your case is created before payment so your work is not lost.</p>
+          </aside>
+        </div>
+
+        <div class="sources">
+          <div class="source-heading"><div><span class="eyebrow-small">The material behind the answer</span><h4>HMRC sources we used</h4></div><span>Open the original guidance ↗</span></div>
+          <div id="sourceList"></div>
+        </div>
+
+        <div class="print-actions">
+          <button class="secondary" id="printBtn" type="button">Save or print this check</button>
+        </div>
+      </section>
+    </div>
+  </section>
+
+  <section class="how" id="how">
+    <div class="wrap">
+      <div class="how-intro">
+        <p class="kicker">How we built the service</p>
+        <h2>It is deliberately less clever than a chatbot — and much more careful.</h2>
+        <p>We start with the document, keep the high-risk dates deterministic, show the source material behind the important points, and stop when the case falls outside what we can support safely.</p>
+      </div>
+      <div class="how-grid">
+        <div><span class="section-no">01</span><strong>We read the notice</strong><p>Notice type, date, amount and appeal instructions are treated as the source of truth.</p></div>
+        <div><span class="section-no">02</span><strong>We check the clock</strong><p>Dates are calculated separately rather than guessed by a language model.</p></div>
+        <div><span class="section-no">03</span><strong>We show our working</strong><p>The important rules point back to HMRC material you can open yourself.</p></div>
+        <div><span class="section-no">04</span><strong>We know when to stop</strong><p>Unsupported or ambiguous cases are routed out rather than dressed up as confident answers.</p></div>
+      </div>
+      <div class="trust-statement"><strong>You remain the decision-maker.</strong><span>Notice Rescue prepares information and documents. It does not contact HMRC or promise an outcome.</span></div>
+    </div>
+  </section>
+
+  <section class="quiet-cta">
+    <div class="wrap quiet-cta-inner">
+      <div><p class="kicker">Have the letter beside you?</p><h2>Let's make sense of it.</h2><p>You can start for free. If the case is within our supported scope, we'll show you the paid review when you're ready.</p></div>
+      <a class="primary" href="#checker">Start with my notice <span>→</span></a>
+    </div>
+  </section>
 </main>
-<footer><div class="wrap footer-grid"><span>Notice Rescue · staging build</span><span>Last rules review: 24 September 2026</span></div></footer>
-<div class="modal hidden" id="paymentModal" role="dialog" aria-modal="true" aria-labelledby="paymentTitle"><div class="modal-card"><button class="modal-close" id="paymentClose" type="button" aria-label="Close">×</button><div class="eyebrow">Payment return</div><h2 id="paymentTitle">Verifying your review</h2><p class="muted" id="paymentStatus">We are checking the payment record and case status. Do not send anything twice.</p></div></div>
-<div class="modal hidden" id="authModal" role="dialog" aria-modal="true" aria-labelledby="authTitle"><div class="modal-card"><button class="modal-close" id="authClose" type="button" aria-label="Close">×</button><div class="eyebrow">Private case area</div><h2 id="authTitle">Save your Notice Rescue case</h2><p class="muted">Create an account to save the check securely and request the paid review. Your tax documents are not stored by the free browser check.</p><label for="authEmail">Email address</label><input id="authEmail" type="email" autocomplete="email" placeholder="you@example.com"><button class="primary full" id="authSend" type="button">Email me a secure sign-in link</button><p class="tiny" id="authStatus"></p></div></div>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="app.js"></script>
+
+<footer>
+  <div class="wrap footer-grid">
+    <div><strong>Notice Rescue</strong><span>HMRC case help for UK sole traders and small businesses.</span></div>
+    <div><span>Last rules review: 24 September 2026</span><span>Decision support — not tax or legal advice.</span></div>
+  </div>
+</footer>
+
+<div class="modal hidden" id="paymentModal" role="dialog" aria-modal="true" aria-labelledby="paymentTitle">
+  <div class="modal-card">
+    <button class="modal-close" id="paymentClose" type="button" aria-label="Close">×</button>
+    <p class="kicker">Payment return</p>
+    <h2 id="paymentTitle">Checking your case</h2>
+    <p class="muted" id="paymentStatus">We are checking the payment record. Please do not pay twice.</p>
+  </div>
+</div>
+
+<div class="modal hidden" id="authModal" role="dialog" aria-modal="true" aria-labelledby="authTitle">
+  <div class="modal-card">
+    <button class="modal-close" id="authClose" type="button" aria-label="Close">×</button>
+    <p class="kicker">Private case area</p>
+    <h2 id="authTitle">Keep your case safe</h2>
+    <p class="muted">Use your email to save the check and continue with a paid review. Your free check stays in the browser until you choose to upload the notice.</p>
+    <label for="authEmail">Email address</label>
+    <input id="authEmail" type="email" autocomplete="email" placeholder="you@example.com">
+    <button class="primary full" id="authSend" type="button">Send me a secure sign-in link</button>
+    <p class="tiny" id="authStatus"></p>
+  </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="app.js"></script>
 </body>
 </html>
