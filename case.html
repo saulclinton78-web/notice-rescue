@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="description" content="Your private Notice Rescue case area." />
+  <meta name="theme-color" content="#f4efe6" />
+  <title>My case — Notice Rescue</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+<header class="topbar">
+  <div class="wrap nav">
+    <a class="brand" href="/"><span class="brand-mark">NR</span><span class="brand-copy"><strong>Notice Rescue</strong><small>HMRC case help</small></span></a>
+    <nav aria-label="Primary"><a href="/">Back to the check</a><button class="nav-account" id="signOutBtn" type="button">Sign out</button></nav>
+  </div>
+</header>
+
+<main class="case-page">
+  <div class="wrap">
+    <div class="case-page-head">
+      <div>
+        <p class="kicker">Private case area</p>
+        <h1>Your cases</h1>
+        <p class="case-lede">This is where a saved notice becomes a piece of work you can actually move forward.</p>
+      </div>
+      <a class="primary" href="/">Start a new check <span>→</span></a>
+    </div>
+
+    <div id="caseNotice" class="case-notice hidden" role="status" aria-live="polite"></div>
+    <section id="resumePanel" class="resume-panel hidden">
+      <div>
+        <p class="eyebrow-small">Continue your review</p>
+        <h2>Your sign-in is complete.</h2>
+        <p>Upload the HMRC notice here and we'll create the private £39 review case. This upload happens after sign-in so you don't lose the document while moving between pages.</p>
+      </div>
+      <div class="resume-action">
+        <label for="caseFile">HMRC notice</label>
+        <input id="caseFile" type="file" accept=".pdf,image/png,image/jpeg,.doc,.docx" />
+        <button class="primary" id="startReviewBtn" type="button">Start the £39 review <span>→</span></button>
+        <p class="tiny" id="reviewStatus"></p>
+      </div>
+    </section>
+
+    <section id="casesList" class="case-list" aria-live="polite">
+      <div class="case-loading">Looking for your saved cases…</div>
+    </section>
+  </div>
+</main>
+
+<footer><div class="wrap footer-grid"><div><strong>Notice Rescue</strong><span>Decision support for UK sole traders and small businesses.</span></div><div><span>Nothing is sent to HMRC for you.</span><span>You remain in control of the response.</span></div></div></footer>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="case.js"></script>
+</body>
+</html>
