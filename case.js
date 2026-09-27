@@ -80,7 +80,6 @@ async function startPaidReview(){
   if(ue){await sb.from('cases').delete().eq('id',caseId).eq('owner_id',s.user.id);status.textContent='The notice could not be uploaded securely. Please try again.';return;}
   const {error:de}=await sb.from('case_documents').insert({case_id:caseId,owner_id:s.user.id,storage_path:path,filename:file.name,mime_type:file.type||null,file_size:file.size,document_role:'notice',extraction_status:'pending'});
   if(de){status.textContent='The notice uploaded, but we could not finish the case record.';return;}
-  await sb.from('case_events').insert({case_id:caseId,owner_id:s.user.id,event_type:'notice_uploaded',event_data:{filename:file.name,size:file.size}});
   await openCheckoutForCase(caseId,status);
   await loadCases(s);
   } catch(e) {
