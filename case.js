@@ -67,7 +67,7 @@ async function openCheckoutForCase(caseId,statusEl){
   const body=await resp.json().catch(()=>({}));
   if((!resp.ok && body?.error!=='checkout_already_created') || !body.checkout_url){
     if(statusEl){
-      statusEl.textContent=body.error==='case_already_paid' ? 'This case is already marked paid.' : body.error==='payment_provider_not_configured' ? 'Payment is not connected yet. No money has been taken.' : body.error==='notice_document_required' ? 'Upload the HMRC notice before opening secure checkout.' : body.error==='paid_route_unavailable' ? 'The paid review is currently limited to Self Assessment late-filing notices. No payment has been taken.' : body.error==='payment_processing' ? 'A previous payment is still being processed. Do not pay again yet.' : 'We could not open secure checkout yet. Please try again.';
+      statusEl.textContent=body.error==='case_already_paid' ? 'This case is already marked paid.' : body.error==='payment_provider_not_configured' ? 'Payment is not connected yet. No money has been taken.' : body.error==='notice_document_required' ? 'Upload the HMRC notice before opening secure checkout.' : body.error==='paid_route_unavailable' ? 'The paid review is currently limited to safe Self Assessment cases. No payment has been taken.' : body.error==='case_dates_required' ? 'Enter the notice date and appeal-by date before opening secure checkout.' : body.error==='payment_processing' ? 'A previous payment is still being processed. Do not pay again yet.' : 'We could not open secure checkout yet. Please try again.';
     }
     return;
   }
