@@ -140,31 +140,33 @@ async function loadCaseDetail(s, caseId){
     const label=stage==='classified'?'Saved':stage==='review'?'In review':stage==='ready'?'Ready':stage==='delivered'?'Delivered':'Closed';
     return '<span class="case-step '+(active?'active ':'')+(done?'done':'')+'"><b>'+label+'</b></span>';
   }).join('');
-  host.insertAdjacentHTML('beforebegin',`
-    <section id="caseDetail" class="resume-panel">
-      <div>
-        <p class="eyebrow-small">Case NR-${caseRow.id.slice(0,8).toUpperCase()}</p>
-        <h2>${esc(caseRow.notice_title||'HMRC notice')}</h2>
-        <p>Current status: <strong>${statusLabel}</strong>. Opened ${created.toLocaleDateString('en-GB',{day:'numeric',month:'long',year:'numeric'})}.</p>
-        <div class="case-timeline">${workflowHtml}</div>
-        <p class="tiny">Notice date: ${fmtDate(caseRow.issue_date)} · Deadline: ${fmtDate(caseRow.deadline_date)} · Basis: ${esc(caseRow.deadline_basis||'—')}</p>
-        ${documentLink ? '<p>'+documentLink+'</p>' : '<p class="tiny">No notice document is currently available.</p>'}
-        <div class="dossier-grid">
-          <div><span class="eyebrow-small">What the free check found</span><p>${esc(assessment.summary||'The free check is saved. Your paid review will work from the notice and the facts you supplied.')}</p><p class="tiny">${esc(assessment.pathNote||'')}</p></div>
-          <div><span class="eyebrow-small">Evidence to gather</span><ul>${evidenceHtml||'<li>No extra evidence list is recorded yet.</li>'}</ul></div>
-          <div><span class="eyebrow-small">What to avoid</span><ul>${avoidHtml||'<li>Do not invent facts or evidence.</li></ul></div>
-        </div>
-        ${sourceHtml ? '<div class="case-sources"><span class="eyebrow-small">Source trail</span><div>'+sourceHtml+'</div></div>' : ''}
-        ${eventHtml ? '<div class="case-events"><span class="eyebrow-small">Case history</span><ol>'+eventHtml+'</ol></div>' : ''}
-      </div>
-      <div class="resume-action">
-        <p class="eyebrow-small">Payment</p>
-        <h3>${amount}</h3>
-        <p class="tiny" id="casePaymentStatus">${caseRow.status==='review'||caseRow.status==='ready'||caseRow.status==='delivered'||caseRow.status==='closed'?'Payment recorded. Do not pay again.':'Payment has not been confirmed for this case. You can open a fresh secure checkout; any older pending checkout is closed first.'}</p>
-        ${['review','ready','delivered','closed'].includes(caseRow.status) ? '' : '<button class="secondary full" id="retryPaymentBtn" type="button">Try payment again <span>→</span></button>'}
-        <a class="secondary full" href="/case.html">Back to all cases</a>
-      </div>
-    </section>`);
+  const detailHtml=[
+    '<section id="caseDetail" class="resume-panel">',
+    '<div>',
+    '<p class="eyebrow-small">Case NR-'+caseRow.id.slice(0,8).toUpperCase()+'</p>',
+    '<h2>'+esc(caseRow.notice_title||'HMRC notice')+'</h2>',
+    '<p>Current status: <strong>'+statusLabel+'</strong>. Opened '+created.toLocaleDateString('en-GB',{day:'numeric',month:'long',year:'numeric'})+'.</p>',
+    '<div class="case-timeline">'+workflowHtml+'</div>',
+    '<p class="tiny">Notice date: '+fmtDate(caseRow.issue_date)+' · Deadline: '+fmtDate(caseRow.deadline_date)+' · Basis: '+esc(caseRow.deadline_basis||'—')+'</p>',
+    documentLink ? '<p>'+documentLink+'</p>' : '<p class="tiny">No notice document is currently available.</p>',
+    '<div class="dossier-grid">',
+    '<div><span class="eyebrow-small">What the free check found</span><p>'+esc(assessment.summary||'The free check is saved. Your paid review will work from the notice and the facts you supplied.')+'</p><p class="tiny">'+esc(assessment.pathNote||'')+'</p></div>',
+    '<div><span class="eyebrow-small">Evidence to gather</span><ul>'+ (evidenceHtml||'<li>No extra evidence list is recorded yet.</li>') +'</ul></div>',
+    '<div><span class="eyebrow-small">What to avoid</span><ul>'+ (avoidHtml||'<li>Do not invent facts or evidence.</li>') +'</ul></div>',
+    '</div>',
+    sourceHtml ? '<div class="case-sources"><span class="eyebrow-small">Source trail</span><div>'+sourceHtml+'</div></div>' : '',
+    eventHtml ? '<div class="case-events"><span class="eyebrow-small">Case history</span><ol>'+eventHtml+'</ol></div>' : '',
+    '</div>',
+    '<div class="resume-action">',
+    '<p class="eyebrow-small">Payment</p>',
+    '<h3>'+amount+'</h3>',
+    '<p class="tiny" id="casePaymentStatus">'+(['review','ready','delivered','closed'].includes(caseRow.status)?'Payment recorded. Do not pay again.':'Payment has not been confirmed for this case. You can open a fresh secure checkout; any older pending checkout is closed first.')+'</p>',
+    ['review','ready','delivered','closed'].includes(caseRow.status) ? '' : '<button class="secondary full" id="retryPaymentBtn" type="button">Try payment again <span>→</span></button>',
+    '<a class="secondary full" href="/case.html">Back to all cases</a>',
+    '</div>',
+    '</section>'
+  ].join('');
+  host.insertAdjacentHTML('beforebegin',detailHtml);
   if(!['review','ready','delivered','closed'].includes(caseRow.status)){
     $('#retryPaymentBtn')?.addEventListener('click',()=>openCheckoutForCase(caseId,$('#casePaymentStatus')));
   }
