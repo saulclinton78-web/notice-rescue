@@ -1,3 +1,24 @@
+async function approveReviewPack(caseId){
+  const draftEl=$('#reviewDraft');
+  const button=$('#approveReviewBtn');
+  const status=$('#reviewApprovalStatus');
+  const draft=(draftEl?.value||'').trim();
+  if(draft.length<40){
+    if(status)status.textContent='The draft needs a little more detail before it can be approved.';
+    return;
+  }
+  if(button)button.disabled=true;
+  if(status)status.textContent='Saving your approval…';
+  const result=await sb.functions.invoke('approve-review-pack',{body:{case_id:caseId,draft}});
+  if(result.error || result.data?.status!=='approved'){
+    if(status)status.textContent='We could not record the approval yet. Nothing has been sent to HMRC.';
+    if(button)button.disabled=false;
+    return;
+  }
+  if(status)status.textContent='Approved and saved. Nothing has been sent to HMRC.';
+  await loadCaseDetail(await session(),caseId);
+}
+
 const SUPABASE_URL='https://gdxavpuhaevplwanutfo.supabase.co';
 const SUPABASE_PUBLISHABLE_KEY='sb_publishable_P_5JOkz_7eA9WV9-UY_Gow_JzX4WftM';
 const sb=(typeof window!=='undefined'&&window.supabase)?window.supabase.createClient(SUPABASE_URL,SUPABASE_PUBLISHABLE_KEY):null;
@@ -130,9 +151,12 @@ async function loadCaseDetail(s, caseId){
   const amount=caseRow.amount_pence?new Intl.NumberFormat('en-GB',{style:'currency',currency:caseRow.currency||'GBP'}).format(caseRow.amount_pence/100):'£39';
   const created=new Date(caseRow.created_at);
   let reviewPack=null;
+  let reviewApproved=false;
   if(['review','ready','delivered','closed'].includes(caseRow.status)){
     const generated=await sb.functions.invoke('generate-review-pack',{body:{case_id:caseId}});
     reviewPack=generated.data?.output?.content||null;
+    const {data:approvalRow}=await sb.from('case_outputs').select('approval_status,approved_at').eq('case_id',caseId).eq('output_type','notice-review').order('version',{ascending:false}).limit(1).maybeSingle();
+    reviewApproved=approvalRow?.approval_status==='approved';
     if(reviewPack?.status==='ready'){
       caseRow.status='ready';
       statusLabel='Ready to review';
@@ -167,7 +191,7 @@ async function loadCaseDetail(s, caseId){
 
   const reviewPackHtml=reviewPack
     ? reviewPack.status==='ready'
-      ? '<section class="review-pack"><div class="review-pack-head"><div><span class="eyebrow-small">Paid review output</span><h3>'+esc(reviewPack.title||'Notice Review pack')+'</h3><p>'+esc(reviewPack.summary||'')+'</p></div><span class="case-status green">READY TO REVIEW</span></div><div class="review-pack-grid"><div><span class="eyebrow-small">Verified deadline</span><strong>'+esc(fmtDate(reviewPack.deadline?.notice))+'</strong><p class="tiny">Reference check: '+esc(fmtDate(reviewPack.deadline?.reference))+'</p></div><div><span class="eyebrow-small">Evidence</span><ul>'+((reviewPack.evidence||[]).map(x=>'<li>'+esc(x)+'</li>').join('')||'<li>No additional evidence recorded.</li>')+'</ul></div><div><span class="eyebrow-small">Warnings</span><ul>'+((reviewPack.warnings||[]).map(x=>'<li>'+esc(x)+'</li>').join('')||'<li>None recorded.</li>')+'</ul></div></div><div class="draft-block"><span class="eyebrow-small">Draft response wording</span><pre>'+esc(reviewPack.draft||'')+'</pre><p class="tiny"><strong>Approval required.</strong> Nothing is sent to HMRC automatically.</p></div></section>'
+      ? '<section class="review-pack"><div class="review-pack-head"><div><span class="eyebrow-small">Paid review output</span><h3>'+esc(reviewPack.title||'Notice Review pack')+'</h3><p>'+esc(reviewPack.summary||'')+'</p></div><span class="case-status green">'+(reviewApproved?'APPROVED':'READY TO REVIEW')+'</span></div><div class="review-pack-grid"><div><span class="eyebrow-small">Verified deadline</span><strong>'+esc(fmtDate(reviewPack.deadline?.notice))+'</strong><p class="tiny">Reference check: '+esc(fmtDate(reviewPack.deadline?.reference))+'</p></div><div><span class="eyebrow-small">Evidence</span><ul>'+((reviewPack.evidence||[]).map(x=>'<li>'+esc(x)+'</li>').join('')||'<li>No additional evidence recorded.</li>')+'</ul></div><div><span class="eyebrow-small">Warnings</span><ul>'+((reviewPack.warnings||[]).map(x=>'<li>'+esc(x)+'</li>').join('')||'<li>None recorded.</li>')+'</ul></div></div><div class="draft-block"><span class="eyebrow-small">Draft response wording</span><pre>'+esc(reviewPack.draft||'')+'</pre><p class="tiny"><strong>Approval required.</strong> Nothing is sent to HMRC automatically.</p></div></section>'
       : '<section class="review-pack blocked"><div class="review-pack-head"><div><span class="eyebrow-small">Paid review</span><h3>'+esc(reviewPack.title||'Review stopped')+'</h3><p>'+esc(reviewPack.summary||'')+'</p></div><span class="case-status amber">MANUAL REVIEW</span></div><div class="draft-block"><p>'+esc(reviewPack.next_action||'The case needs human review before a response is drafted.')+'</p></div></section>'
     : '';
   const detailHtml=[
@@ -199,6 +223,9 @@ async function loadCaseDetail(s, caseId){
     '</section>'
   ].join('');
   host.insertAdjacentHTML('beforebegin',detailHtml);
+  if(reviewPack?.status==='ready' && !reviewApproved){
+    $('#approveReviewBtn')?.addEventListener('click',()=>approveReviewPack(caseId));
+  }
   if(!['review','ready','delivered','closed'].includes(caseRow.status)){
     $('#retryPaymentBtn')?.addEventListener('click',()=>openCheckoutForCase(caseId,$('#casePaymentStatus')));
   }
