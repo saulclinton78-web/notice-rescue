@@ -60,20 +60,19 @@ async function startPaidReview(){
   const pending=JSON.parse(localStorage.getItem('noticeRescuePendingCase')||'null');
   if(!pending){status.textContent='The free check details are no longer available. Start a new check and come back here.';return;}
   status.textContent='Creating your private case…';
-  const payload={
-    owner_id:s.user.id,
-    status:'classified',
-    notice_class:pending.notice,
-    notice_title:pending.notice==='sa-late-filing'?'Self Assessment late-filing penalty':pending.notice==='mtd-late-submission'?'Making Tax Digital late-submission penalty':pending.notice==='mtd-late-payment'?'Making Tax Digital late-payment penalty':'HMRC notice',
-    issue_date:pending.noticeDate||null,
-    deadline_date:pending.noticeDeadline||null,
-    deadline_basis:pending.noticeDeadline?'notice-stated date plus rules verification':'reference calculation only',
-    user_facts:pending,
-    assessment:pending.assessment||null
-  };
-  const {data,error}=await sb.from('cases').insert(payload).select('id').single();
-  if(error){status.textContent='We could not create the case yet. Please try again.';return;}
-  const caseId=data.id;
+  const {data:createData,error:createError}=await sb.functions.invoke('create-case',{
+    body:{
+      notice:pending.notice,
+      noticeDate:pending.noticeDate||null,
+      noticeDeadline:pending.noticeDeadline||null,
+      today:pending.today||null,
+      reason:pending.reason||null,
+      filedDate:pending.filedDate||null,
+      assessment:pending.assessment||null
+    }
+  });
+  if(createError || !createData?.case_id){status.textContent='We could not create the case yet. Please try again.';return;}
+  const caseId=createData.case_id;
   const safeName=file.name.replace(/[^a-zA-Z0-9._-]/g,'_');
   const path=`${s.user.id}/${caseId}/${Date.now()}-${safeName}`;
   const {error:ue}=await sb.storage.from('case-documents').upload(path,file,{contentType:file.type||'application/octet-stream',upsert:false});
