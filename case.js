@@ -22,7 +22,7 @@ async function loadCases(s){
     return `<article class="case-card">
       <div class="case-card-top"><div><span class="case-ref">NR-${c.id.slice(0,8).toUpperCase()}</span><h2>${esc(c.notice_title||'HMRC notice')}</h2></div><span class="case-status ${tone}">${status}</span></div>
       <div class="case-meta"><span><b>Notice date</b>${fmtDate(c.issue_date)}</span><span><b>Deadline</b>${fmtDate(c.deadline_date)}</span><span><b>Opened</b>${new Intl.DateTimeFormat('en-GB',{day:'numeric',month:'short',year:'numeric'}).format(new Date(c.created_at))}</span></div>
-      <div class="case-card-foot"><span>${c.status==='paid'?'Your review is in the queue.':'The case is saved privately to your account.'}</span><a href="#" data-case-id="${c.id}" class="case-link" >View case →</a></div>
+      <div class="case-card-foot"><span>${c.status==='paid'?'Your review is in the queue.':'The case is saved privately to your account.'}</span><a href="?case_id=${encodeURIComponent(c.id)}" data-case-id="${c.id}" class="case-link">View case →</a></div>
     </article>`;
   }).join('');
 }
