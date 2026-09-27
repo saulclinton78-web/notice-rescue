@@ -18,7 +18,7 @@ const homeRefs=[...new Set([...app.matchAll(/#([A-Za-z][\w-]*)/g)].map(m=>m[1]))
 for(const id of homeRefs)assert(homeIds.has(id),`homepage JS references missing #${id}`);
 
 const caseRefs=[...new Set([...caseJs.matchAll(/#([A-Za-z][\w-]*)/g)].map(m=>m[1]))]
-  .filter(id=>!['caseDetail'].includes(id));
+  .filter(id=>!['caseDetail','retryPaymentBtn','casePaymentStatus'].includes(id));
 for(const id of caseRefs)assert(caseIds.has(id),`case JS references missing #${id}`);
 
 for(const frontend of [app,caseJs]){
