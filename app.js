@@ -143,11 +143,12 @@ if (typeof document !== 'undefined') {
  if(file.size>12*1024*1024){ paidStatus.textContent='That file is too large. Please use a file under 12MB.'; return; }
  const input={notice:STATE.notice,noticeDate:$('#noticeDate').value,noticeDeadline:$('#noticeDeadline').value,today:todayISO(),reason:$('#reason').value,filedDate:$('#filedDate').value};
  const result=calculateResult(input);
- const payload={owner_id:session.user.id,status:result.kind==='unsupported'?'escalated':result.deadlineMatch===false?'escalated':'classified',notice_class:STATE.notice,notice_title:result.title,issue_date:input.noticeDate||null,deadline_date:result.deadline?iso(result.deadline):null,deadline_basis:input.noticeDeadline?'notice-stated date plus rules verification':'30-day reference calculation only',user_facts:input,assessment:result};
  paidStatus.textContent='Creating your private case…';
- const {data,error}=await supabaseClient.from('cases').insert(payload).select('id').single();
- if(error){ paidStatus.textContent='We could not create the case yet. Please try again.'; return; }
- const caseId=data.id;
+ const {data:createData,error:createError}=await supabaseClient.functions.invoke('create-case',{
+   body:{notice:STATE.notice,noticeDate:input.noticeDate,noticeDeadline:input.noticeDeadline,today:input.today,reason:input.reason,filedDate:input.filedDate,assessment:result}
+ });
+ if(createError || !createData?.case_id){ paidStatus.textContent='We could not create the case yet. Please try again.'; return; }
+ const caseId=createData.case_id;
  const safeName=file.name.replace(/[^a-zA-Z0-9._-]/g,'_');
  const path=`${session.user.id}/${caseId}/${Date.now()}-${safeName}`;
  const {error:uploadError}=await supabaseClient.storage.from('case-documents').upload(path,file,{contentType:file.type||'application/octet-stream',upsert:false});
