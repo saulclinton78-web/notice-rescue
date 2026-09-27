@@ -162,7 +162,7 @@ async function loadCaseDetail(s, caseId){
   const extractedFieldsHtml=extractionStatus==='complete'
     ? '<div class="extracted-fields"><span class="eyebrow-small">Extracted from the notice</span><div><span><b>Date</b>'+esc(extractedDate)+'</span><span><b>Amount</b>'+esc(extractedAmount)+'</span><span><b>Reference</b>'+esc(extractedReference)+'</span><span><b>Tax year</b>'+esc(extractedTaxYear)+'</span></div><p class="tiny">These are extraction results, not a substitute for checking the original page.</p></div>'
     : '';
-  let statusLabel=caseRow.status==='review'?'In review':caseRow.status==='ready'?'Ready to review':caseRow.status==='delivered'?'Delivered':caseRow.status==='closed'?'Closed':caseRow.status==='escalated'?'Human review':caseRow.status==='classified'?'Waiting for payment':'In progress';
+  let statusLabel=caseRow.status==='review'?'In review':caseRow.status==='ready'?'Ready to review':caseRow.status==='delivered'?'Delivered':caseRow.status==='closed'?'Closed':caseRow.status==='escalated'?'Human review':caseRow.status==='classified'?'Waiting for payment':'In progress';\n  let nextAction='Continue with the case review.';
   const amount=caseRow.amount_pence?new Intl.NumberFormat('en-GB',{style:'currency',currency:caseRow.currency||'GBP'}).format(caseRow.amount_pence/100):'£39';
   const created=new Date(caseRow.created_at);
   let reviewPack=null;
@@ -177,6 +177,15 @@ async function loadCaseDetail(s, caseId){
       statusLabel='Ready to review';
     }
   }
+  nextAction=
+    caseRow.status==='classified' ? 'Finish the notice intake and payment step.' :
+    caseRow.status==='review' ? 'The review is being prepared. Check back for the case pack.' :
+    caseRow.status==='ready' && reviewApproved ? 'Send the approved response through the route stated on the HMRC notice and keep the confirmation.' :
+    caseRow.status==='ready' ? 'Check, edit and approve the draft before sending anything.' :
+    caseRow.status==='escalated' ? 'Take the notice, chronology and evidence to a qualified tax professional.' :
+    caseRow.status==='delivered' ? 'Keep the confirmation and wait for the next response from HMRC.' :
+    caseRow.status==='closed' ? 'No further action is recorded for this case.' :
+    'Continue with the case review.';
   const assessment=caseRow.assessment&&typeof caseRow.assessment==='object'?caseRow.assessment:{};
   const evidence=Array.isArray(assessment.evidence)?assessment.evidence:[];
   const avoid=Array.isArray(assessment.avoid)?assessment.avoid:[];
@@ -223,6 +232,7 @@ async function loadCaseDetail(s, caseId){
     '<h2>'+esc(caseRow.notice_title||'HMRC notice')+'</h2>',
     '<p>Current status: <strong>'+statusLabel+'</strong>. Opened '+created.toLocaleDateString('en-GB',{day:'numeric',month:'long',year:'numeric'})+'.</p>',
     '<div class="case-timeline">'+workflowHtml+'</div>',
+    '<div class="next-action"><span class="eyebrow-small">Next expected step</span><strong>'+esc(nextAction)+'</strong></div>',
     '<p class="tiny">Notice date: '+fmtDate(caseRow.issue_date)+' · Deadline: '+fmtDate(caseRow.deadline_date)+' · Basis: '+esc(caseRow.deadline_basis||'—')+'</p>',
     documentLink ? '<p>'+documentLink+'</p>' : '<p class="tiny">No notice document is currently available.</p>',
     '<p class="tiny"><strong>Document check:</strong> '+esc(extractionMessage)+'</p>',
