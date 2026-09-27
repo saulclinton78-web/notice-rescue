@@ -14,7 +14,7 @@ const KEY='sb_publishable_P_5JOkz_7eA9WV9-UY_Gow_JzX4WftM';
     const row=rows.find(x=>x.rule_key===key);
     assert(row,'missing active rule '+key);
     assert.strictEqual(row.status,'active',key+' is not active');
-    assert(/^https:\/\/www\\.gov\\.uk\//.test(row.source_url),key+' source is not an official GOV.UK URL');
+    assert(String(row.source_url||'').startsWith('https://www.gov.uk/'),key+' source is not an official GOV.UK URL');
     assert(row.checked_at,'missing checked_at for '+key);
     const age=Date.now()-Date.parse(row.checked_at+'T00:00:00Z');
     assert(age>=0 && age<14*86400000,key+' rule review is older than 14 days');
