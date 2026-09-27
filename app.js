@@ -11,7 +11,7 @@ const SOURCES = {
 const REASON_CLASS = {hospital:'potential-reason', death:'potential-reason', system:'potential-reason', post:'potential-reason', disability:'potential-reason', agent:'potential-reason', ignorance:'potential-reason', money:'not-reason', mistake:'not-reason', other:'uncertain'};
 const $ = s => document.querySelector(s); const $$ = s => [...document.querySelectorAll(s)]; const pad = n => String(n).padStart(2,'0');
 const todayISO = () => { const d = new Date(); return `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`; };
-const iso = d => `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`; const parseDate = value => { if (!value || !/^\\d{4}-\\d{2}-\\d{2}$/.test(value)) return null; const d = new Date(`${value}T00:00:00`); return Number.isNaN(d.getTime()) || iso(d) !== value ? null : d; };
+const iso = d => `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`; const parseDate = value => { if (!value || !/^\d{4}-\d{2}-\d{2}$/.test(value)) return null; const d = new Date(`${value}T00:00:00`); return Number.isNaN(d.getTime()) || iso(d) !== value ? null : d; };
 const addDays = (d,n) => { const x = new Date(d); x.setDate(x.getDate()+n); return x; }; const diffDays = (a,b) => Math.round((a-b)/86400000);
 const fmt = d => new Intl.DateTimeFormat('en-GB',{day:'numeric',month:'long',year:'numeric'}).format(d);
 function deadlineFor(notice, noticeDate) {
