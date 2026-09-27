@@ -1,4 +1,4 @@
-name: Notice Rescue tests
+name: Notice Rescue release gates
 
 on:
   push:
@@ -6,12 +6,44 @@ on:
   pull_request:
 
 jobs:
-  rules:
+  quality:
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
           node-version: 22
-      - run: node tests/rules.test.js
-      - run: node tests/site-smoke.test.js
+      - name: Check JavaScript syntax
+        run: |
+          node --check app.js
+          node --check case.js
+          node --check tests/rules.test.js
+          node --check tests/site-smoke.test.js
+          node --check tests/backend-contract.test.js
+          node --check tests/live-http.test.js
+          node --check tests/browser-smoke.test.js
+      - name: Rule regression suite
+        run: node tests/rules.test.js
+      - name: Static site smoke
+        run: node tests/site-smoke.test.js
+      - name: Live backend contract
+        run: node tests/backend-contract.test.js
+      - name: Live deployment HTTP smoke
+        run: node tests/live-http.test.js
+
+  browser:
+    if: github.event_name == 'push'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Install Playwright
+        run: npm install --no-save playwright@1.56.0
+      - name: Install Chromium
+        run: npx playwright install --with-deps chromium
+      - name: Live browser journey
+        run: node tests/browser-smoke.test.js
