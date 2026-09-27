@@ -48,6 +48,7 @@ assert(extractionMetaPos>=0 && extractionMessagePos>=0 && extractionMetaPos<extr
 assert(index.includes('Last rules review: 27 September 2026'),'rules review date is stale');
 assert(index.includes('Decision support — not tax or legal advice.'),'required product boundary is missing');
 assert(index.includes('notice-rescue-build'),'homepage QA build marker is missing');
+assert(index.includes('result-invalidation-v1'),'homepage result invalidation feature marker is missing');
 assert(caseHtml.includes('notice-rescue-build'),'case-page QA build marker is missing');
 assert(caseHtml.includes('accept=".pdf"'),'case upload should accept PDF only');
 assert(index.includes('accept=".pdf"'),'homepage upload should accept PDF only');
