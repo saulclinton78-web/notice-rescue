@@ -148,6 +148,7 @@ async function loadCaseDetail(s, caseId){
     }
   }
   const extractionStatus=noticeDoc?.extraction_status||'pending';
+  const extractionMeta=noticeDoc?.metadata&&typeof noticeDoc.metadata==='object'?noticeDoc.metadata:{};
   const extractionMessage=
     extractionMeta?.reason || (
       extractionStatus==='complete' ? 'Text extracted for the first-pass case check.' :
@@ -156,7 +157,6 @@ async function loadCaseDetail(s, caseId){
       extractionStatus==='processing' ? 'The document is being checked now.' :
       'Notice received; the document check is waiting to start.'
     );
-  const extractionMeta=noticeDoc?.metadata&&typeof noticeDoc.metadata==='object'?noticeDoc.metadata:{};
   const extractedDate=(extractionMeta.field_provenance?.dates||[])[0]?.value || (extractionMeta.dates||[])[0] || '—';
   const extractedAmount=(extractionMeta.field_provenance?.amounts||[])[0]?.value || (extractionMeta.amounts||[])[0] || '—';
   const extractedReference=(extractionMeta.field_provenance?.references||[])[0]?.value || (extractionMeta.references||[])[0] || '—';
@@ -286,7 +286,12 @@ async function boot(){
     for(let attempt=0;attempt<6;attempt++){
       const {data:p,error:pe}=await sb.from('payments').select('status,paid_at,amount_pence').eq('case_id',params.get('case_id')).order('created_at',{ascending:false}).limit(1).maybeSingle();
       if(pe){showNotice('We could not verify the payment record yet. Do not pay again; refresh shortly.','error');break;}
-      if(p?.status==='paid'){showNotice('Payment received. Your case is now in the review queue.','success');confirmed=true;break;}
+      if(p?.status==='paid'){
+        showNotice('Payment received. Your case is now in the review queue.','success');
+        confirmed=true;
+        await loadCaseDetail(s,params.get('case_id'));
+        break;
+      }
       if(attempt<5) await new Promise(resolve=>setTimeout(resolve,2000));
     }
     if(!confirmed && !$('#caseNotice').textContent) showNotice('We have your return from checkout. The payment record has not confirmed yet; do not pay again.','info');
