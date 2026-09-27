@@ -147,6 +147,14 @@ async function loadCaseDetail(s, caseId){
     extractionStatus==='failed' ? 'Automatic extraction failed; the case can continue with manual review.' :
     extractionStatus==='processing' ? 'The document is being checked now.' :
     'Notice received; the document check is waiting to start.';
+  const extractionMeta=noticeDoc?.metadata&&typeof noticeDoc.metadata==='object'?noticeDoc.metadata:{};
+  const extractedDate=(extractionMeta.field_provenance?.dates||[])[0]?.value || (extractionMeta.dates||[])[0] || '—';
+  const extractedAmount=(extractionMeta.field_provenance?.amounts||[])[0]?.value || (extractionMeta.amounts||[])[0] || '—';
+  const extractedReference=(extractionMeta.field_provenance?.references||[])[0]?.value || (extractionMeta.references||[])[0] || '—';
+  const extractedTaxYear=(extractionMeta.field_provenance?.tax_years||[])[0]?.value || (extractionMeta.tax_years||[])[0] || '—';
+  const extractedFieldsHtml=extractionStatus==='complete'
+    ? '<div class="extracted-fields"><span class="eyebrow-small">Extracted from the notice</span><div><span><b>Date</b>'+esc(extractedDate)+'</span><span><b>Amount</b>'+esc(extractedAmount)+'</span><span><b>Reference</b>'+esc(extractedReference)+'</span><span><b>Tax year</b>'+esc(extractedTaxYear)+'</span></div><p class="tiny">These are extraction results, not a substitute for checking the original page.</p></div>'
+    : '';
   let statusLabel=caseRow.status==='review'?'In review':caseRow.status==='ready'?'Ready to review':caseRow.status==='delivered'?'Delivered':caseRow.status==='closed'?'Closed':caseRow.status==='escalated'?'Human review':caseRow.status==='classified'?'Waiting for payment':'In progress';
   const amount=caseRow.amount_pence?new Intl.NumberFormat('en-GB',{style:'currency',currency:caseRow.currency||'GBP'}).format(caseRow.amount_pence/100):'£39';
   const created=new Date(caseRow.created_at);
@@ -207,6 +215,7 @@ async function loadCaseDetail(s, caseId){
     '<p class="tiny">Notice date: '+fmtDate(caseRow.issue_date)+' · Deadline: '+fmtDate(caseRow.deadline_date)+' · Basis: '+esc(caseRow.deadline_basis||'—')+'</p>',
     documentLink ? '<p>'+documentLink+'</p>' : '<p class="tiny">No notice document is currently available.</p>',
     '<p class="tiny"><strong>Document check:</strong> '+esc(extractionMessage)+'</p>',
+    extractedFieldsHtml,
     reviewPackHtml,
     '<div class="dossier-grid">',
     '<div><span class="eyebrow-small">What the free check found</span><p>'+esc(assessment.summary||'The free check is saved. Your paid review will work from the notice and the facts you supplied.')+'</p><p class="tiny">'+esc(assessment.pathNote||'')+'</p></div>',
