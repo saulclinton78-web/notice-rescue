@@ -160,8 +160,8 @@ if (typeof document !== 'undefined') {
  const fnUrl=`${SUPABASE_URL}/functions/v1/create-checkout-session`;
  const checkout=await fetch(fnUrl,{method:'POST',headers:{'Content-Type':'application/json','Authorization':`Bearer ${activeSession.access_token}`,'apikey':SUPABASE_PUBLISHABLE_KEY},body:JSON.stringify({case_id:caseId})});
  const checkoutData=await checkout.json().catch(()=>({}));
- if(!checkout.ok || !checkoutData.checkout_url){
-   paidStatus.textContent=checkoutData?.error==='payment_provider_not_configured'?'Secure checkout is not configured yet. Your private case is saved; we will finish payment setup before taking payment.':'We could not open secure checkout yet.';
+ if((!checkout.ok && checkoutData?.error!=='checkout_already_created') || !checkoutData.checkout_url){
+   paidStatus.textContent=checkoutData?.error==='payment_provider_not_configured'?'Secure checkout is not configured yet. Your private case is saved; we will finish payment setup before taking payment.':checkoutData?.error==='payment_processing'?'A previous payment is still being processed. Do not pay again yet.':'We could not open secure checkout yet.';
    return;
  }
  window.location.href=checkoutData.checkout_url;
