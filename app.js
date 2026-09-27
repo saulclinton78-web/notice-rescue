@@ -52,7 +52,23 @@ function calculateResult(input) {
 }
 if (typeof document !== 'undefined') {
   function setDefaultDates() { $('#noticeDate').value = ''; $('#noticeDeadline').value = ''; }
-  function renderClock() { const noticeDate = parseDate($('#noticeDate').value); const deadline = deadlineFor(STATE.notice, noticeDate); if (!deadline) { $('#deadlineText').textContent = 'Enter the date printed on your notice.'; $('#clockChip').textContent='—'; $('#clockChip').className='clock-chip'; return; } const delta = diffDays(deadline,new Date(`${todayISO()}T00:00:00`)); $('#deadlineText').textContent = `${fmt(deadline)} · ${delta >= 0 ? `${delta} day${delta===1?'':'s'} remaining` : `${Math.abs(delta)} day${Math.abs(delta)===1?'':'s'} past`}`; $('#clockChip').textContent = delta < 0 ? 'PAST' : delta <= 7 ? 'URGENT' : 'LIVE'; $('#clockChip').className = `clock-chip ${delta<0?'bad':delta<=7?'warn':'good'}`; }
+  function renderClock() {
+    const noticeDate = parseDate($('#noticeDate').value);
+    const printedDeadline = parseDate($('#noticeDeadline').value);
+    const referenceDeadline = deadlineFor(STATE.notice, noticeDate);
+    const deadline = printedDeadline || referenceDeadline;
+    if (!deadline) {
+      $('#deadlineText').textContent = 'Enter the appeal-by date printed on your notice.';
+      $('#clockChip').textContent='—';
+      $('#clockChip').className='clock-chip';
+      return;
+    }
+    const delta = diffDays(deadline,new Date(`${todayISO()}T00:00:00`));
+    const sourceLabel = printedDeadline ? 'notice date' : 'reference calculation';
+    $('#deadlineText').textContent = `${fmt(deadline)} · ${delta >= 0 ? `${delta} day${delta===1?'':'s'} remaining` : `${Math.abs(delta)} day${Math.abs(delta)===1?'':'s'} past`} · ${sourceLabel}`;
+    $('#clockChip').textContent = delta < 0 ? 'PAST' : delta <= 7 ? 'URGENT' : 'LIVE';
+    $('#clockChip').className = `clock-chip ${delta<0?'bad':delta<=7?'warn':'good'}`;
+  }
   $$('.option').forEach(btn => btn.addEventListener('click', () => { $$('.option').forEach(b=>b.classList.remove('active')); btn.classList.add('active'); STATE.notice=btn.dataset.notice; renderClock(); }));
   $('#noticeDate').addEventListener('change', renderClock);
   $('#checkBtn').addEventListener('click', () => { const input = {notice:STATE.notice, noticeDate:$('#noticeDate').value, noticeDeadline:$('#noticeDeadline').value, today:todayISO(), reason:$('#reason').value, filedDate:$('#filedDate').value}; const r = calculateResult(input); $('#statusPill').textContent = r.kind==='unsupported' ? 'WE STOPPED HERE' : r.kind==='late-window' ? 'DEADLINE NEEDS ATTENTION' : 'WE CHECKED THE BASICS'; $('#statusPill').className = `status-pill ${r.kind==='unsupported'||r.kind==='late-window'?'danger':''}`; $('#resultTitle').textContent=r.title; $('#resultSummary').textContent=r.summary; $('#resultDeadline').textContent=r.deadline?fmt(r.deadline):'Not calculated'; $('#deadlineStatus').textContent = r.deadline ? (r.deadlineMatch === false ? 'The dates do not line up. Follow the notice and use a human review route rather than guessing.' : r.noticeDeadline ? (r.remaining<0 ? 'The date on the notice has passed. Check the notice instructions and late-appeal route.' : (r.remaining + ' days remain against the date you entered.')) : (r.remaining<0 ? 'The reference date has passed and the notice deadline was not entered.' : (r.remaining + ' days remain on the reference calculation.'))) : 'We stopped because this notice is outside our supported cases.'; $('#resultPath').textContent=r.path; $('#pathNote').textContent=r.pathNote; $('#penaltyContext').textContent=r.penalty; $('#evidenceList').innerHTML=r.evidence.map(x=>`<li>${x}</li>`).join(''); $('#avoidList').innerHTML=r.avoid.map(x=>`<li>${x}</li>`).join(''); $('#sourceList').innerHTML=r.sources.map(s=>`<a class="source-item" href="${s.url}" target="_blank" rel="noopener noreferrer"><span>${s.label}</span><small>${s.key||'HMRC source'} · checked ${s.checked||'—'}</small></a>`).join(''); const paidOffer=$('#paidOffer');
