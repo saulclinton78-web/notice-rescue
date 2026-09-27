@@ -216,12 +216,13 @@ async function loadCaseDetail(s, caseId){
       extractionStatus==='processing' ? 'The document is being checked now.' :
       'Notice received; the document check is waiting to start.'
     );
-  const extractedDate=(extractionMeta.field_provenance?.dates||[])[0]?.value || (extractionMeta.dates||[])[0] || '—';
+  const extractedDate=extractionMeta.notice_dates?.issue_date?.value || (extractionMeta.field_provenance?.dates||[])[0]?.value || (extractionMeta.dates||[])[0] || '—';
+  const extractedAppealBy=extractionMeta.notice_dates?.appeal_by_date?.value || '—';
   const extractedAmount=(extractionMeta.field_provenance?.amounts||[])[0]?.value || (extractionMeta.amounts||[])[0] || '—';
   const extractedReference=(extractionMeta.field_provenance?.references||[])[0]?.value || (extractionMeta.references||[])[0] || '—';
   const extractedTaxYear=(extractionMeta.field_provenance?.tax_years||[])[0]?.value || (extractionMeta.tax_years||[])[0] || '—';
   const extractedFieldsHtml=extractionStatus==='complete'
-    ? '<div class="extracted-fields"><span class="eyebrow-small">Extracted from the notice</span><div><span><b>Date</b>'+esc(extractedDate)+'</span><span><b>Amount</b>'+esc(extractedAmount)+'</span><span><b>Reference</b>'+esc(extractedReference)+'</span><span><b>Tax year</b>'+esc(extractedTaxYear)+'</span></div><p class="tiny">These are extraction results, not a substitute for checking the original page.</p></div>'
+    ? '<div class="extracted-fields"><span class="eyebrow-small">Extracted from the notice</span><div><span><b>Notice date</b>'+esc(extractedDate)+'</span><span><b>Appeal by</b>'+esc(extractedAppealBy)+'</span><span><b>Amount</b>'+esc(extractedAmount)+'</span><span><b>Reference</b>'+esc(extractedReference)+'</span><span><b>Tax year</b>'+esc(extractedTaxYear)+'</span></div><p class="tiny">These are extraction results, not a substitute for checking the original page.</p></div>'
     : '';
   let statusLabel=caseRow.status==='review'?'In review':caseRow.status==='ready'?'Ready to review':caseRow.status==='delivered'?'Delivered':caseRow.status==='closed'?'Closed':caseRow.status==='escalated'?'Human review':caseRow.status==='classified'?'Waiting for payment':'In progress';
   let nextAction='Continue with the case review.';
