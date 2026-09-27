@@ -149,11 +149,13 @@ async function loadCaseDetail(s, caseId){
   }
   const extractionStatus=noticeDoc?.extraction_status||'pending';
   const extractionMessage=
-    extractionStatus==='complete' ? 'Text extracted for the first-pass case check.' :
-    extractionStatus==='blocked' ? 'The document needs manual review rather than guessed extraction.' :
-    extractionStatus==='failed' ? 'Automatic extraction failed; the case can continue with manual review.' :
-    extractionStatus==='processing' ? 'The document is being checked now.' :
-    'Notice received; the document check is waiting to start.';
+    extractionMeta?.reason || (
+      extractionStatus==='complete' ? 'Text extracted for the first-pass case check.' :
+      extractionStatus==='blocked' ? 'The document needs manual review rather than guessed extraction.' :
+      extractionStatus==='failed' ? 'Automatic extraction failed; the case can continue with manual review.' :
+      extractionStatus==='processing' ? 'The document is being checked now.' :
+      'Notice received; the document check is waiting to start.'
+    );
   const extractionMeta=noticeDoc?.metadata&&typeof noticeDoc.metadata==='object'?noticeDoc.metadata:{};
   const extractedDate=(extractionMeta.field_provenance?.dates||[])[0]?.value || (extractionMeta.dates||[])[0] || '—';
   const extractedAmount=(extractionMeta.field_provenance?.amounts||[])[0]?.value || (extractionMeta.amounts||[])[0] || '—';
