@@ -109,8 +109,8 @@ button{color:inherit}
 .option strong{font-size:13px;font-weight:800}
 .option small{margin-top:4px;color:var(--muted);font-size:11px;line-height:1.45}
 label{display:block;margin:18px 0 7px;font-size:11px;letter-spacing:.05em;text-transform:uppercase;font-weight:800;color:var(--ink-soft)}
-input,select{width:100%;border:1px solid var(--line-strong);border-radius:0;background:var(--white);padding:12px 13px;color:var(--ink);outline:none}
-input:focus-visible,select:focus-visible,button:focus-visible,a:focus-visible{outline:2px solid var(--red);outline-offset:3px}
+input,select,textarea{width:100%;border:1px solid var(--line-strong);border-radius:0;background:var(--white);padding:12px 13px;color:var(--ink);outline:none}
+input:focus-visible,select:focus-visible,textarea:focus-visible,button:focus-visible,a:focus-visible{outline:2px solid var(--red);outline-offset:3px}
 .micro,.tiny{color:var(--muted);font-size:11px;line-height:1.55}
 .deadline-box{display:flex;justify-content:space-between;align-items:center;gap:18px;margin-top:22px;padding:16px 0;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
 .eyebrow-small{display:block;font-size:9px;letter-spacing:.11em;text-transform:uppercase;font-weight:800;color:var(--muted)}
@@ -323,3 +323,5 @@ footer{background:var(--paper);border-top:1px solid var(--line);padding:26px 0}
   .review-pack-grid{grid-template-columns:1fr}
   .review-pack-grid>div{border-right:0;border-bottom:1px solid var(--line)}
 }
+
+.review-pack textarea{width:100%;min-height:280px;border:1px solid var(--line-strong);border-radius:0;background:var(--white);padding:14px;color:var(--ink);font:inherit;line-height:1.65;resize:vertical}
