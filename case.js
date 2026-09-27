@@ -133,6 +133,7 @@ async function loadCaseDetail(s, caseId){
   if(['review','ready','delivered','closed'].includes(caseRow.status)){
     const generated=await sb.functions.invoke('generate-review-pack',{body:{case_id:caseId}});
     reviewPack=generated.data?.output?.content||null;
+    if(reviewPack?.status==='ready') caseRow.status='ready';
   }
   const assessment=caseRow.assessment&&typeof caseRow.assessment==='object'?caseRow.assessment:{};
   const evidence=Array.isArray(assessment.evidence)?assessment.evidence:[];
