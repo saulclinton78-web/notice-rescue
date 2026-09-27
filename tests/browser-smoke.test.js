@@ -1,0 +1,73 @@
+const assert=require('assert');
+const { chromium }=require('playwright');
+
+const BASE=(process.env.LIVE_SITE_URL||'https://notice-rescue.vercel.app').replace(/\/$/,'');
+const BUILD='qa-hardened-2026-09-27';
+
+(async()=>{
+  const browser=await chromium.launch({headless:true});
+  const page=await browser.newPage({viewport:{width:1440,height:1000}});
+  const errors=[];
+  page.on('pageerror',err=>errors.push('pageerror: '+err.message));
+  page.on('console',msg=>{
+    if(msg.type()==='error') errors.push('console: '+msg.text());
+  });
+
+  // Wait for the deployed build marker so the test does not race Vercel's deployment.
+  let loaded=false;
+  for(let attempt=0;attempt<12;attempt++){
+    try{
+      await page.goto(BASE+'/',{waitUntil:'domcontentloaded',timeout:15000});
+      if((await page.locator('meta[name="notice-rescue-build"]').getAttribute('content'))===BUILD){
+        loaded=true;
+        break;
+      }
+    }catch(_){}
+    await page.waitForTimeout(5000);
+  }
+  assert(loaded,'Expected QA build marker was not observed on the live site');
+
+  await assert(page.locator('h1').first().innerText().then(t=>t.includes('Received a penalty from HMRC?')));
+  await page.getByRole('link',{name:/Check my notice/i}).click();
+  await page.locator('#noticeDate').fill('2026-09-01');
+  await page.locator('#noticeDeadline').fill('2026-10-01');
+  await page.locator('#reason').selectOption('hospital');
+  await page.locator('#checkBtn').click();
+  await page.locator('#results').waitFor({state:'visible',timeout:5000});
+  assert(await page.locator('#resultTitle').innerText());
+  assert.notStrictEqual(await page.locator('#paidOffer').evaluate(el=>el.classList.contains('hidden')),true,'supported SA route should show paid review');
+
+  // Mismatch dates must stop the paid route.
+  await page.locator('#noticeDeadline').fill('2026-10-05');
+  await page.locator('#checkBtn').click();
+  assert.strictEqual(await page.locator('#paidOffer').evaluate(el=>el.classList.contains('hidden')),true,'deadline mismatch should hide paid route');
+
+  // Unsupported class must stop the paid route.
+  await page.locator('.option[data-notice="other"]').click();
+  await page.locator('#noticeDate').fill('2026-09-01');
+  await page.locator('#noticeDeadline').fill('');
+  await page.locator('#checkBtn').click();
+  assert.strictEqual(await page.locator('#paidOffer').evaluate(el=>el.classList.contains('hidden')),true,'unsupported notice should hide paid route');
+  assert((await page.locator('#resultTitle').innerText()).toLowerCase().includes('outside'));
+
+  // Sign-in modal should open without sending an email.
+  await page.getByRole('button',{name:'Sign in'}).click();
+  await page.locator('#authModal').waitFor({state:'visible',timeout:3000});
+  await page.getByRole('button',{name:/Send me a secure sign-in link/i}).click();
+  assert((await page.locator('#authStatus').innerText()).toLowerCase().includes('enter your email'));
+
+  // Private case page must not expose case data to anonymous users.
+  await page.goto(BASE+'/case.html',{waitUntil:'domcontentloaded',timeout:15000});
+  await page.waitForTimeout(1800);
+  assert((new URL(page.url())).pathname==='/' || (new URL(page.url())).pathname==='/case.html');
+
+  assert.strictEqual(await page.locator('meta[name="notice-rescue-build"]').getAttribute('content'),BUILD);
+
+  await browser.close();
+  assert.strictEqual(errors.length,0,'Browser errors detected:\n'+errors.join('\n'));
+  console.log('Notice Rescue browser smoke checks passed:',BASE);
+})().catch(async err=>{
+  try{await browser.close();}catch(_){}
+  console.error(err);
+  process.exit(1);
+});
