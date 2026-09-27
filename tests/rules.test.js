@@ -20,7 +20,7 @@ const live=calculateResult({
   today:'2026-09-24',
   reason:'hospital'
 });
-assert.strictEqual(live.kind,'live-window');
+assert.strictEqual(live.kind,'urgent');
 assert.strictEqual(live.remaining,7);
 assert.strictEqual(live.path,'Check the reasonable-excuse route');
 assert.strictEqual(live.deadlineMatch,true);
