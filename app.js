@@ -175,9 +175,9 @@ if (typeof document !== 'undefined') {
  const safeName=file.name.replace(/[^a-zA-Z0-9._-]/g,'_');
  const path=`${session.user.id}/${caseId}/${Date.now()}-${safeName}`;
  const {error:uploadError}=await supabaseClient.storage.from('case-documents').upload(path,file,{contentType:file.type||'application/octet-stream',upsert:false});
- if(uploadError){ await supabaseClient.from('cases').delete().eq('id',caseId).eq('owner_id',session.user.id); paidStatus.textContent='The document could not be securely uploaded. Please try again.'; return; }
+ if(uploadError){ paidStatus.textContent='The private case is saved, but the notice could not be uploaded. You can retry from the case page.'; return; }
  const {error:docError}=await supabaseClient.from('case_documents').insert({case_id:caseId,owner_id:session.user.id,storage_path:path,filename:file.name,mime_type:file.type||null,file_size:file.size,document_role:'notice',extraction_status:'pending'});
- if(docError){ await supabaseClient.storage.from('case-documents').remove([path]); await supabaseClient.from('cases').delete().eq('id',caseId).eq('owner_id',session.user.id); paidStatus.textContent='The file uploaded, but we could not finish the case record. Please try again.'; return; }
+ if(docError){ await supabaseClient.storage.from('case-documents').remove([path]); paidStatus.textContent='The private case is saved, but we could not finish the notice record. You can retry from the case page.'; return; }
  paidStatus.textContent='Checking the PDF before payment…';
  const extraction=await supabaseClient.functions.invoke('extract-notice',{body:{case_id:caseId}});
  if(extraction.error || extraction.data?.status!=='complete'){
