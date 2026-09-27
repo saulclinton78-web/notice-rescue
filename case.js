@@ -84,6 +84,7 @@ async function startPaidReview(){
   const s=await session(); if(!s){showNotice('Your sign-in session is no longer active. Please sign in again.','error');return;}
   const file=$('#caseFile')?.files?.[0]; const status=$('#reviewStatus');
   if(!file){status.textContent='Choose the HMRC notice first.';return;}
+  if((file.type&&file.type!=='application/pdf') && !/\.pdf$/i.test(file.name)){status.textContent='At this stage we accept PDF notices only.';return;}
   if(file.size>12*1024*1024){status.textContent='That file is too large. Please use a file under 12MB.';return;}
   const pending=JSON.parse(localStorage.getItem('noticeRescuePendingCase')||'null');
   if(!pending){status.textContent='The free check details are no longer available. Start a new check and come back here.';return;}
