@@ -145,6 +145,7 @@ if (typeof document !== 'undefined') {
  }
  const paidStatus=$('#paidStatus'); const file=$('#noticeFile')?.files?.[0];
  if(!file){ paidStatus.textContent='Please upload the HMRC notice first.'; $('#noticeFile').focus(); return; }
+ if((file.type&&file.type!=='application/pdf') && !/\.pdf$/i.test(file.name)){ paidStatus.textContent='At this stage we accept PDF notices only.'; return; }
  if(file.size>12*1024*1024){ paidStatus.textContent='That file is too large. Please use a file under 12MB.'; return; }
  const input={notice:STATE.notice,noticeDate:$('#noticeDate').value,noticeDeadline:$('#noticeDeadline').value,today:todayISO(),reason:$('#reason').value,filedDate:$('#filedDate').value};
  const result=calculateResult(input);
