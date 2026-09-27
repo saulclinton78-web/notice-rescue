@@ -24,6 +24,7 @@ jobs:
           node --check tests/live-http.test.js
           node --check tests/browser-smoke.test.js
           node --check tests/rule-corpus.test.js
+          node --check tests/auth-config.test.js
       - name: Rule regression suite
         run: node tests/rules.test.js
       - name: Static site smoke
@@ -32,6 +33,8 @@ jobs:
         run: node tests/backend-contract.test.js
       - name: Live rule corpus
         run: node tests/rule-corpus.test.js
+      - name: Live Auth redirect configuration
+        run: node tests/auth-config.test.js
       - name: Live deployment HTTP smoke
         run: node tests/live-http.test.js
 
