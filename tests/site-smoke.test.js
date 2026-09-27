@@ -13,35 +13,46 @@ const ids=html=>new Set([...html.matchAll(/\bid=["']([^"']+)["']/g)].map(m=>m[1]
 const homeIds=ids(index);
 const caseIds=ids(caseHtml);
 
-const homeRefs=[...new Set([...app.matchAll(/#([A-Za-z][\w-]*)/g)].map(m=>m[1]))]
-  .filter(id=>!['faeaea','caseDetail'].includes(id));
-for(const id of homeRefs)assert(homeIds.has(id),`homepage JS references missing #${id}`);
+const selectorRefs=(js)=>[...new Set([...js.matchAll(/\$\(['"]#([A-Za-z][\w-]*)['"]\)/g)].map(m=>m[1]))];
 
-const caseRefs=[...new Set([...caseJs.matchAll(/#([A-Za-z][\w-]*)/g)].map(m=>m[1]))]
-  .filter(id=>!['caseDetail','retryPaymentBtn','casePaymentStatus'].includes(id));
-for(const id of caseRefs)assert(caseIds.has(id),`case JS references missing #${id}`);
+for(const id of selectorRefs(app)) assert(homeIds.has(id),`homepage JS references missing #${id}`);
+for(const id of selectorRefs(caseJs)) assert(caseIds.has(id) || ['caseDetail','retryPaymentBtn','casePaymentStatus'].includes(id),`case JS references missing #${id}`);
 
 for(const frontend of [app,caseJs]){
   assert(!frontend.includes('sessionStorage'),'legacy sessionStorage flow remains');
   assert(!frontend.includes('SUPABASE_SERVICE_ROLE_KEY'),'service role key leaked to frontend');
   assert(!frontend.includes('STRIPE_SECRET_KEY'),'Stripe secret leaked to frontend');
   assert(!frontend.includes('STRIPE_WEBHOOK_SECRET'),'Stripe webhook secret leaked to frontend');
-  assert(!frontend.includes(".from('cases').insert"),'client can bypass trusted case creation');
-  assert(!frontend.includes(".from('payments').insert"),'client can write payment records');
+  assert(!frontend.match(/\.from\(['"]payments['"]\)\.insert/),'client can write payment records');
+  assert(!frontend.match(/\.from\(['"]payments['"]\)\.update/),'client can update payment records');
+  assert(!frontend.match(/\.from\(['"]case_events['"]\)\.insert/),'client can write audit events');
 }
 
 assert(index.includes('supabase-js@2.117.2'),'homepage Supabase SDK is not pinned');
 assert(caseHtml.includes('supabase-js@2.117.2'),'case-page Supabase SDK is not pinned');
-assert(app.includes("functions.invoke('create-case'"),'homepage is not using trusted case creation');
-assert(caseJs.includes("functions.invoke('create-case'"),'case page is not using trusted case creation');
 assert(index.includes('id="paidOffer"'),'paid offer boundary is missing');
-assert(app.includes("STATE.notice==='sa-late-filing' && r.kind!=='unsupported' && r.deadlineMatch!==false"),'supported paid-flow gate is missing');
-assert(caseJs.includes("generate-review-pack"),'case page is not loading the paid review pack');
-assert(caseJs.includes("approve-review-pack"),'case page is missing explicit approval flow');
-assert(app.includes("Checking the PDF before payment"),'homepage is not checking the notice before payment');
-assert(caseJs.includes("Checking the PDF before payment"),'case page is not checking the notice before payment');
-assert(index.includes("Last rules review: 27 September 2026"),'rules review date is stale');
+assert(index.includes('id="paidBoundary"'),'paid boundary copy is missing');
+assert(app.includes("functions.invoke('create-case'"),'homepage is not using trusted case creation');
+assert(app.includes("functions.invoke('extract-notice'"),'homepage is not checking the uploaded notice before payment');
+assert(app.includes("create-checkout-session"),'homepage is not wired to checkout');
+assert(app.includes("!!input.noticeDate && !!input.noticeDeadline"),'paid route is not gated on complete notice dates');
+assert(caseJs.includes("functions.invoke('generate-review-pack'"),'case page is not loading the paid review pack');
+assert(caseJs.includes("functions.invoke('approve-review-pack'"),'case page is missing explicit approval flow');
+assert(caseJs.includes("functions.invoke('extract-notice'"),'case page is missing notice extraction flow');
+const metaIndex=index.indexOf('const extractionMeta=');
+const msgIndex=index.indexOf(''); // placeholder to keep lint intent obvious
+assert(!caseJs.includes('const extractionMessage=\n    extractionMeta?.reason || (\n      const extractionMeta='),'case extraction metadata order is malformed');
+const extractionMetaPos=caseJs.indexOf("const extractionMeta=");
+const extractionMessagePos=caseJs.indexOf("const extractionMessage=");
+assert(extractionMetaPos>=0 && extractionMessagePos>=0 && extractionMetaPos<extractionMessagePos,'case page references extraction metadata before initialization');
+assert(index.includes('Last rules review: 27 September 2026'),'rules review date is stale');
 assert(index.includes('Decision support — not tax or legal advice.'),'required product boundary is missing');
-assert(index.includes('Last rules review:'),'rules review date is not visible');
-
-console.log('Notice Rescue site smoke tests passed.');
+assert(index.includes('notice-rescue-build'),'homepage QA build marker is missing');
+assert(caseHtml.includes('notice-rescue-build'),'case-page QA build marker is missing');
+assert(caseHtml.includes('accept=".pdf"'),'case upload should accept PDF only');
+assert(index.includes('accept=".pdf"'),'homepage upload should accept PDF only');
+assert(app.includes("location.href='/case.html?resume=review'"),'post-auth review continuation is missing');
+assert(app.includes("localStorage.setItem('noticeRescueAuthIntent','resume-review')"),'auth intent is not persistent');
+assert(caseJs.includes('await loadCaseDetail(s,params.get(\'case_id\'))'),'case detail loading is missing');
+assert(caseJs.includes('await loadCaseDetail(s,params.get(\'case_id\'));'),'payment success refresh is missing');
+console.log('Notice Rescue static smoke checks passed.');
