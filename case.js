@@ -102,13 +102,14 @@ async function loadCaseDetail(s, caseId){
   const existing=$('#caseDetail');
   if(existing) existing.remove();
   const {data:caseRow,error}=await sb.from('cases')
-    .select('id,status,notice_class,notice_title,issue_date,deadline_date,deadline_basis,amount_pence,currency,created_at,updated_at')
+    .select('id,status,notice_class,notice_title,issue_date,deadline_date,deadline_basis,amount_pence,currency,assessment,user_facts,created_at,updated_at')
     .eq('id',caseId).maybeSingle();
   if(error || !caseRow){
     host.insertAdjacentHTML('beforebegin','<section id="caseDetail" class="resume-panel"><div><p class="eyebrow-small">Case</p><h2>We could not open that case.</h2><p>The case may not exist or may no longer be available to this account.</p></div></section>');
     return;
   }
   const {data:docs}=await sb.from('case_documents').select('filename,storage_path,document_role,created_at').eq('case_id',caseId).order('created_at',{ascending:false});
+  const {data:events}=await sb.from('case_events').select('event_type,event_data,created_at').eq('case_id',caseId).order('created_at',{ascending:true});
   let documentLink='';
   const noticeDoc=docs?.find(d=>d.document_role==='notice');
   if(noticeDoc){
@@ -117,27 +118,54 @@ async function loadCaseDetail(s, caseId){
       documentLink='<a class="quiet-link" target="_blank" rel="noopener" href="'+signed.data.signedUrl+'">Open uploaded notice →</a>';
     }
   }
-  const statusLabel=caseRow.status==='paid'?'Review paid':caseRow.status==='escalated'?'Human review':caseRow.status==='classified'?'Waiting for review':'In progress';
+  const statusLabel=caseRow.status==='review'?'In review':caseRow.status==='ready'?'Ready to review':caseRow.status==='delivered'?'Delivered':caseRow.status==='closed'?'Closed':caseRow.status==='escalated'?'Human review':caseRow.status==='classified'?'Waiting for payment':'In progress';
   const amount=caseRow.amount_pence?new Intl.NumberFormat('en-GB',{style:'currency',currency:caseRow.currency||'GBP'}).format(caseRow.amount_pence/100):'£39';
   const created=new Date(caseRow.created_at);
+  const assessment=caseRow.assessment&&typeof caseRow.assessment==='object'?caseRow.assessment:{};
+  const evidence=Array.isArray(assessment.evidence)?assessment.evidence:[];
+  const avoid=Array.isArray(assessment.avoid)?assessment.avoid:[];
+  const sources=Array.isArray(assessment.sources)?assessment.sources:[];
+  const eventLabel={case_created:'Case opened',notice_uploaded:'Notice received',checkout_created:'Secure checkout opened',payment_confirmed:'Payment confirmed'};
+  const eventHtml=(events||[]).map(ev=>{
+    const when=new Date(ev.created_at).toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'});
+    return '<li><strong>'+esc(eventLabel[ev.event_type]||ev.event_type.replace(/_/g,' '))+'</strong><span>'+when+'</span></li>';
+  }).join('');
+  const evidenceHtml=evidence.map(x=>'<li>'+esc(x)+'</li>').join('');
+  const avoidHtml=avoid.map(x=>'<li>'+esc(x)+'</li>').join('');
+  const sourceHtml=sources.map(src=>'<a class="quiet-link" target="_blank" rel="noopener noreferrer" href="'+esc(src.url||'#')+'">'+esc(src.label||src.source_key||'Source')+' →</a>').join('');
+  const workflow=['classified','review','ready','delivered','closed'];
+  const workflowHtml=workflow.map(stage=>{
+    const active=stage===caseRow.status;
+    const done=workflow.indexOf(stage)<workflow.indexOf(caseRow.status);
+    const label=stage==='classified'?'Saved':stage==='review'?'In review':stage==='ready'?'Ready':stage==='delivered'?'Delivered':'Closed';
+    return '<span class="case-step '+(active?'active ':'')+(done?'done':'')+'"><b>'+label+'</b></span>';
+  }).join('');
   host.insertAdjacentHTML('beforebegin',`
     <section id="caseDetail" class="resume-panel">
       <div>
         <p class="eyebrow-small">Case NR-${caseRow.id.slice(0,8).toUpperCase()}</p>
         <h2>${esc(caseRow.notice_title||'HMRC notice')}</h2>
         <p>Current status: <strong>${statusLabel}</strong>. Opened ${created.toLocaleDateString('en-GB',{day:'numeric',month:'long',year:'numeric'})}.</p>
+        <div class="case-timeline">${workflowHtml}</div>
         <p class="tiny">Notice date: ${fmtDate(caseRow.issue_date)} · Deadline: ${fmtDate(caseRow.deadline_date)} · Basis: ${esc(caseRow.deadline_basis||'—')}</p>
         ${documentLink ? '<p>'+documentLink+'</p>' : '<p class="tiny">No notice document is currently available.</p>'}
+        <div class="dossier-grid">
+          <div><span class="eyebrow-small">What the free check found</span><p>${esc(assessment.summary||'The free check is saved. Your paid review will work from the notice and the facts you supplied.')}</p><p class="tiny">${esc(assessment.pathNote||'')}</p></div>
+          <div><span class="eyebrow-small">Evidence to gather</span><ul>${evidenceHtml||'<li>No extra evidence list is recorded yet.</li>'}</ul></div>
+          <div><span class="eyebrow-small">What to avoid</span><ul>${avoidHtml||'<li>Do not invent facts or evidence.</li></ul></div>
+        </div>
+        ${sourceHtml ? '<div class="case-sources"><span class="eyebrow-small">Source trail</span><div>'+sourceHtml+'</div></div>' : ''}
+        ${eventHtml ? '<div class="case-events"><span class="eyebrow-small">Case history</span><ol>'+eventHtml+'</ol></div>' : ''}
       </div>
       <div class="resume-action">
         <p class="eyebrow-small">Payment</p>
         <h3>${amount}</h3>
-        <p class="tiny" id="casePaymentStatus">${caseRow.status==='paid'?'Payment recorded. Do not pay again.':'Payment has not been confirmed for this case. You can open a fresh secure checkout; any older pending checkout is closed first.'}</p>
-        ${caseRow.status==='paid' ? '' : '<button class="secondary full" id="retryPaymentBtn" type="button">Try payment again <span>→</span></button>'}
+        <p class="tiny" id="casePaymentStatus">${caseRow.status==='review'||caseRow.status==='ready'||caseRow.status==='delivered'||caseRow.status==='closed'?'Payment recorded. Do not pay again.':'Payment has not been confirmed for this case. You can open a fresh secure checkout; any older pending checkout is closed first.'}</p>
+        ${['review','ready','delivered','closed'].includes(caseRow.status) ? '' : '<button class="secondary full" id="retryPaymentBtn" type="button">Try payment again <span>→</span></button>'}
         <a class="secondary full" href="/case.html">Back to all cases</a>
       </div>
     </section>`);
-  if(caseRow.status!=='paid'){
+  if(!['review','ready','delivered','closed'].includes(caseRow.status)){
     $('#retryPaymentBtn')?.addEventListener('click',()=>openCheckoutForCase(caseId,$('#casePaymentStatus')));
   }
 }
