@@ -317,7 +317,7 @@ async function loadCaseDetail(s, caseId){
     '<p class="eyebrow-small">Payment</p>',
     '<h3>'+amount+'</h3>',
     '<p class="tiny" id="casePaymentStatus">'+(['review','ready','delivered','closed'].includes(caseRow.status)?'Payment recorded. Do not pay again.':'Payment has not been confirmed for this case. You can open a fresh secure checkout; any older pending checkout is closed first.')+'</p>',
-    ['review','ready','delivered','closed'].includes(caseRow.status) ? '' : '<button class="secondary full" id="retryPaymentBtn" type="button">Try payment again <span>→</span></button>',
+    ['review','ready','delivered','closed','escalated'].includes(caseRow.status) ? '' : '<button class="secondary full" id="retryPaymentBtn" type="button">Try payment again <span>→</span></button>',
     '<a class="secondary full" href="/case.html">Back to all cases</a>',
     '</div>',
     '</section>'
@@ -329,7 +329,7 @@ async function loadCaseDetail(s, caseId){
   if(!['escalated','closed','delivered'].includes(caseRow.status) && extractionStatus!=='complete'){
     $('#replaceNoticeBtn')?.addEventListener('click',()=>replaceNoticeForCase(caseId));
   }
-  if(!['review','ready','delivered','closed'].includes(caseRow.status)){
+  if(!['review','ready','delivered','closed','escalated'].includes(caseRow.status)){
     $('#retryPaymentBtn')?.addEventListener('click',()=>openCheckoutForCase(caseId,$('#casePaymentStatus')));
   }
 }
