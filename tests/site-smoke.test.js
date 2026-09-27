@@ -35,7 +35,7 @@ assert(caseHtml.includes('supabase-js@2.117.2'),'case-page Supabase SDK is not p
 assert(app.includes("functions.invoke('create-case'"),'homepage is not using trusted case creation');
 assert(caseJs.includes("functions.invoke('create-case'"),'case page is not using trusted case creation');
 assert(index.includes('id="paidOffer"'),'paid offer boundary is missing');
-assert(app.includes("paidAllowed=r.kind!=='unsupported' && r.deadlineMatch!==false"),'unsupported paid-flow gate is missing');
+assert(app.includes("STATE.notice==='sa-late-filing' && r.kind!=='unsupported' && r.deadlineMatch!==false"),'supported paid-flow gate is missing');
 assert(caseJs.includes("generate-review-pack"),'case page is not loading the paid review pack');
 assert(caseJs.includes("approve-review-pack"),'case page is missing explicit approval flow');
 assert(app.includes("Checking the PDF before payment"),'homepage is not checking the notice before payment');
