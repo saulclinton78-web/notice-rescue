@@ -165,7 +165,7 @@ async function loadCaseDetail(s, caseId){
     '<p class="tiny">Notice date: '+fmtDate(caseRow.issue_date)+' · Deadline: '+fmtDate(caseRow.deadline_date)+' · Basis: '+esc(caseRow.deadline_basis||'—')+'</p>',
     documentLink ? '<p>'+documentLink+'</p>' : '<p class="tiny">No notice document is currently available.</p>',
     '<p class="tiny"><strong>Document check:</strong> '+esc(extractionMessage)+'</p>',
-    '<div class="dossier-grid">
+    '<div class="dossier-grid">',
     '<div><span class="eyebrow-small">What the free check found</span><p>'+esc(assessment.summary||'The free check is saved. Your paid review will work from the notice and the facts you supplied.')+'</p><p class="tiny">'+esc(assessment.pathNote||'')+'</p></div>',
     '<div><span class="eyebrow-small">Evidence to gather</span><ul>'+ (evidenceHtml||'<li>No extra evidence list is recorded yet.</li>') +'</ul></div>',
     '<div><span class="eyebrow-small">What to avoid</span><ul>'+ (avoidHtml||'<li>Do not invent facts or evidence.</li>') +'</ul></div>',
