@@ -52,6 +52,13 @@ const BUILD='qa-hardened-2026-09-27';
   assert.strictEqual(await page.locator('#paidOffer').evaluate(el=>el.classList.contains('hidden')),true,'MTD submission should hide paid route');
   assert((await page.locator('#resultTitle').innerText()).length>5);
 
+  // Editing an intake field after a result must invalidate stale results.
+  await page.locator('#noticeDeadline').fill('2026-10-02');
+  assert.strictEqual(await page.locator('#results').evaluate(el=>el.classList.contains('hidden')),true,'changing a checked field should invalidate stale results');
+  await page.locator('#noticeDeadline').fill('2026-10-01');
+  await page.locator('#checkBtn').click();
+  await page.locator('#results').waitFor({state:'visible',timeout:5000});
+
   // Mismatch dates must stop the paid route.
   await page.locator('.option[data-notice="sa-late-filing"]').click();
   await page.locator('#noticeDate').fill('2026-09-01');
