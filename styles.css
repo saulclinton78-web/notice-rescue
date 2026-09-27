@@ -300,3 +300,9 @@ footer{background:var(--paper);border-top:1px solid var(--line);padding:26px 0}
   .dossier-grid{grid-template-columns:1fr}
   .case-timeline{align-items:stretch}
 }
+
+.sources #sourceList{display:grid;gap:0}
+.source-item{display:flex;justify-content:space-between;align-items:center;gap:24px;padding:12px 0;border-bottom:1px solid var(--line);text-decoration:none}
+.source-item span{font-size:12px;color:var(--ink-soft);text-decoration:underline;text-underline-offset:3px}
+.source-item small{font-size:9px;letter-spacing:.05em;text-transform:uppercase;color:var(--muted);white-space:nowrap}
+@media (max-width:760px){.source-item{display:grid;gap:4px}.source-item small{white-space:normal}}
