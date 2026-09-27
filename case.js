@@ -119,6 +119,13 @@ async function loadCaseDetail(s, caseId){
       documentLink='<a class="quiet-link" target="_blank" rel="noopener" href="'+signed.data.signedUrl+'">Open uploaded notice →</a>';
     }
   }
+  const extractionStatus=noticeDoc?.extraction_status||'pending';
+  const extractionMessage=
+    extractionStatus==='complete' ? 'Text extracted for the first-pass case check.' :
+    extractionStatus==='blocked' ? 'The document needs manual review rather than guessed extraction.' :
+    extractionStatus==='failed' ? 'Automatic extraction failed; the case can continue with manual review.' :
+    extractionStatus==='processing' ? 'The document is being checked now.' :
+    'Notice received; the document check is waiting to start.';
   const statusLabel=caseRow.status==='review'?'In review':caseRow.status==='ready'?'Ready to review':caseRow.status==='delivered'?'Delivered':caseRow.status==='closed'?'Closed':caseRow.status==='escalated'?'Human review':caseRow.status==='classified'?'Waiting for payment':'In progress';
   const amount=caseRow.amount_pence?new Intl.NumberFormat('en-GB',{style:'currency',currency:caseRow.currency||'GBP'}).format(caseRow.amount_pence/100):'£39';
   const created=new Date(caseRow.created_at);
@@ -126,7 +133,14 @@ async function loadCaseDetail(s, caseId){
   const evidence=Array.isArray(assessment.evidence)?assessment.evidence:[];
   const avoid=Array.isArray(assessment.avoid)?assessment.avoid:[];
   const sources=Array.isArray(assessment.sources)?assessment.sources:[];
-  const eventLabel={case_created:'Case opened',notice_uploaded:'Notice received',checkout_created:'Secure checkout opened',payment_confirmed:'Payment confirmed'};
+  const eventLabel={
+    case_created:'Case opened',
+    notice_uploaded:'Notice received',
+    document_extracted:'Notice text extracted',
+    document_extraction_blocked:'Manual document review required',
+    checkout_created:'Secure checkout opened',
+    payment_confirmed:'Payment confirmed'
+  };
   const eventHtml=(events||[]).map(ev=>{
     const when=new Date(ev.created_at).toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'});
     return '<li><strong>'+esc(eventLabel[ev.event_type]||ev.event_type.replace(/_/g,' '))+'</strong><span>'+when+'</span></li>';
@@ -150,7 +164,8 @@ async function loadCaseDetail(s, caseId){
     '<div class="case-timeline">'+workflowHtml+'</div>',
     '<p class="tiny">Notice date: '+fmtDate(caseRow.issue_date)+' · Deadline: '+fmtDate(caseRow.deadline_date)+' · Basis: '+esc(caseRow.deadline_basis||'—')+'</p>',
     documentLink ? '<p>'+documentLink+'</p>' : '<p class="tiny">No notice document is currently available.</p>',
-    '<div class="dossier-grid">',
+    '<p class="tiny"><strong>Document check:</strong> '+esc(extractionMessage)+'</p>',
+    '<div class="dossier-grid">
     '<div><span class="eyebrow-small">What the free check found</span><p>'+esc(assessment.summary||'The free check is saved. Your paid review will work from the notice and the facts you supplied.')+'</p><p class="tiny">'+esc(assessment.pathNote||'')+'</p></div>',
     '<div><span class="eyebrow-small">Evidence to gather</span><ul>'+ (evidenceHtml||'<li>No extra evidence list is recorded yet.</li>') +'</ul></div>',
     '<div><span class="eyebrow-small">What to avoid</span><ul>'+ (avoidHtml||'<li>Do not invent facts or evidence.</li>') +'</ul></div>',
