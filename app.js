@@ -165,7 +165,6 @@ if (typeof document !== 'undefined') {
    return;
  }
  window.location.href=checkoutData.checkout_url;
- }
  } catch(e) {
    $('#paidStatus').textContent='Something went wrong while opening the private case. Please try again.';
  } finally {
