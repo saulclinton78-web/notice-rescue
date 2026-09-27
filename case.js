@@ -161,6 +161,12 @@ async function loadCaseDetail(s, caseId){
     const label=stage==='classified'?'Saved':stage==='review'?'In review':stage==='ready'?'Ready':stage==='delivered'?'Delivered':'Closed';
     return '<span class="case-step '+(active?'active ':'')+(done?'done':'')+'"><b>'+label+'</b></span>';
   }).join('');
+
+  const reviewPackHtml=reviewPack
+    ? reviewPack.status==='ready'
+      ? '<section class="review-pack"><div class="review-pack-head"><div><span class="eyebrow-small">Paid review output</span><h3>'+esc(reviewPack.title||'Notice Review pack')+'</h3><p>'+esc(reviewPack.summary||'')+'</p></div><span class="case-status green">READY TO REVIEW</span></div><div class="review-pack-grid"><div><span class="eyebrow-small">Verified deadline</span><strong>'+esc(fmtDate(reviewPack.deadline?.notice))+'</strong><p class="tiny">Reference check: '+esc(fmtDate(reviewPack.deadline?.reference))+'</p></div><div><span class="eyebrow-small">Evidence</span><ul>'+((reviewPack.evidence||[]).map(x=>'<li>'+esc(x)+'</li>').join('')||'<li>No additional evidence recorded.</li>')+'</ul></div><div><span class="eyebrow-small">Warnings</span><ul>'+((reviewPack.warnings||[]).map(x=>'<li>'+esc(x)+'</li>').join('')||'<li>None recorded.</li>')+'</ul></div></div><div class="draft-block"><span class="eyebrow-small">Draft response wording</span><pre>'+esc(reviewPack.draft||'')+'</pre><p class="tiny"><strong>Approval required.</strong> Nothing is sent to HMRC automatically.</p></div></section>'
+      : '<section class="review-pack blocked"><div class="review-pack-head"><div><span class="eyebrow-small">Paid review</span><h3>'+esc(reviewPack.title||'Review stopped')+'</h3><p>'+esc(reviewPack.summary||'')+'</p></div><span class="case-status amber">MANUAL REVIEW</span></div><div class="draft-block"><p>'+esc(reviewPack.next_action||'The case needs human review before a response is drafted.')+'</p></div></section>'
+    : '';
   const detailHtml=[
     '<section id="caseDetail" class="resume-panel">',
     '<div>',
@@ -171,7 +177,7 @@ async function loadCaseDetail(s, caseId){
     '<p class="tiny">Notice date: '+fmtDate(caseRow.issue_date)+' · Deadline: '+fmtDate(caseRow.deadline_date)+' · Basis: '+esc(caseRow.deadline_basis||'—')+'</p>',
     documentLink ? '<p>'+documentLink+'</p>' : '<p class="tiny">No notice document is currently available.</p>',
     '<p class="tiny"><strong>Document check:</strong> '+esc(extractionMessage)+'</p>',
-    reviewPack ? '<section class="review-pack"><div class="review-pack-head"><div><span class="eyebrow-small">Paid review output</span><h3>'+esc(reviewPack.title||'Notice Review pack')+'</h3><p>'+esc(reviewPack.summary||'')+'</p></div><span class="case-status green">READY TO REVIEW</span></div><div class="review-pack-grid"><div><span class="eyebrow-small">Verified deadline</span><strong>'+esc(fmtDate(reviewPack.deadline?.notice))+'</strong><p class="tiny">Reference check: '+esc(fmtDate(reviewPack.deadline?.reference))+'</p></div><div><span class="eyebrow-small">Evidence</span><ul>'+((reviewPack.evidence||[]).map(x=>'<li>'+esc(x)+'</li>').join('')||'<li>No additional evidence recorded.</li>')+'</ul></div><div><span class="eyebrow-small">Warnings</span><ul>'+((reviewPack.warnings||[]).map(x=>'<li>'+esc(x)+'</li>').join('')||'<li>None recorded.</li>')+'</ul></div></div><div class="draft-block"><span class="eyebrow-small">Draft response wording</span><pre>'+esc(reviewPack.draft||'')+'</pre><p class="tiny"><strong>Approval required.</strong> Nothing is sent to HMRC automatically.</p></div></section>' : '',
+    reviewPackHtml,
     '<div class="dossier-grid">',
     '<div><span class="eyebrow-small">What the free check found</span><p>'+esc(assessment.summary||'The free check is saved. Your paid review will work from the notice and the facts you supplied.')+'</p><p class="tiny">'+esc(assessment.pathNote||'')+'</p></div>',
     '<div><span class="eyebrow-small">Evidence to gather</span><ul>'+ (evidenceHtml||'<li>No extra evidence list is recorded yet.</li>') +'</ul></div>',
