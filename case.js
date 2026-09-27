@@ -105,9 +105,9 @@ async function startPaidReview(){
   const safeName=file.name.replace(/[^a-zA-Z0-9._-]/g,'_');
   const path=`${s.user.id}/${caseId}/${Date.now()}-${safeName}`;
   const {error:ue}=await sb.storage.from('case-documents').upload(path,file,{contentType:file.type||'application/octet-stream',upsert:false});
-  if(ue){await sb.from('cases').delete().eq('id',caseId).eq('owner_id',s.user.id);status.textContent='The notice could not be uploaded securely. Please try again.';return;}
+  if(ue){status.textContent='The private case is saved, but the notice could not be uploaded. You can retry from the case page.';return;}
   const {error:de}=await sb.from('case_documents').insert({case_id:caseId,owner_id:s.user.id,storage_path:path,filename:file.name,mime_type:file.type||null,file_size:file.size,document_role:'notice',extraction_status:'pending'});
-  if(de){await sb.storage.from('case-documents').remove([path]);await sb.from('cases').delete().eq('id',caseId).eq('owner_id',s.user.id);status.textContent='The notice uploaded, but we could not finish the case record. Please try again.';return;}
+  if(de){await sb.storage.from('case-documents').remove([path]);status.textContent='The private case is saved, but we could not finish the notice record. You can retry from the case page.';return;}
   status.textContent='Checking the PDF before payment…';
   const extraction=await sb.functions.invoke('extract-notice',{body:{case_id:caseId}});
   if(extraction.error || extraction.data?.status!=='complete'){
