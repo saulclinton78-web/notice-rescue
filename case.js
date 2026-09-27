@@ -156,8 +156,14 @@ async function boot(){
   const params=new URLSearchParams(location.search);
   if(params.get('case_id')) await loadCaseDetail(s,params.get('case_id'));
   if(params.get('payment')==='success'&&params.get('case_id')){
-    const {data:p}=await sb.from('payments').select('status,paid_at,amount_pence').eq('case_id',params.get('case_id')).maybeSingle();
-    showNotice(p?.status==='paid'?'Payment received. Your review is now in the queue.':'We have your return from checkout. The payment record is still catching up; do not pay again.','success');
+    let confirmed=false;
+    for(let attempt=0;attempt<6;attempt++){
+      const {data:p,error:pe}=await sb.from('payments').select('status,paid_at,amount_pence').eq('case_id',params.get('case_id')).order('created_at',{ascending:false}).limit(1).maybeSingle();
+      if(pe){showNotice('We could not verify the payment record yet. Do not pay again; refresh shortly.','error');break;}
+      if(p?.status==='paid'){showNotice('Payment received. Your case is now in the review queue.','success');confirmed=true;break;}
+      if(attempt<5) await new Promise(resolve=>setTimeout(resolve,2000));
+    }
+    if(!confirmed && !$('#caseNotice').textContent) showNotice('We have your return from checkout. The payment record has not confirmed yet; do not pay again.','info');
   } else if(params.get('payment')==='cancelled'&&params.get('case_id')){
     showNotice('Checkout was cancelled. No payment was taken, and your private case remains saved.','info');
   }
