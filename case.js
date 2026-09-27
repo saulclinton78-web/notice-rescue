@@ -162,7 +162,8 @@ async function loadCaseDetail(s, caseId){
   const extractedFieldsHtml=extractionStatus==='complete'
     ? '<div class="extracted-fields"><span class="eyebrow-small">Extracted from the notice</span><div><span><b>Date</b>'+esc(extractedDate)+'</span><span><b>Amount</b>'+esc(extractedAmount)+'</span><span><b>Reference</b>'+esc(extractedReference)+'</span><span><b>Tax year</b>'+esc(extractedTaxYear)+'</span></div><p class="tiny">These are extraction results, not a substitute for checking the original page.</p></div>'
     : '';
-  let statusLabel=caseRow.status==='review'?'In review':caseRow.status==='ready'?'Ready to review':caseRow.status==='delivered'?'Delivered':caseRow.status==='closed'?'Closed':caseRow.status==='escalated'?'Human review':caseRow.status==='classified'?'Waiting for payment':'In progress';\n  let nextAction='Continue with the case review.';
+  let statusLabel=caseRow.status==='review'?'In review':caseRow.status==='ready'?'Ready to review':caseRow.status==='delivered'?'Delivered':caseRow.status==='closed'?'Closed':caseRow.status==='escalated'?'Human review':caseRow.status==='classified'?'Waiting for payment':'In progress';
+  let nextAction='Continue with the case review.';
   const amount=caseRow.amount_pence?new Intl.NumberFormat('en-GB',{style:'currency',currency:caseRow.currency||'GBP'}).format(caseRow.amount_pence/100):'£39';
   const created=new Date(caseRow.created_at);
   let reviewPack=null;
