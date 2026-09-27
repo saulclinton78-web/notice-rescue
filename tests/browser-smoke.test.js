@@ -37,8 +37,29 @@ const BUILD='qa-hardened-2026-09-27';
   await page.locator('#results').waitFor({state:'visible',timeout:5000});
   assert(await page.locator('#resultTitle').innerText());
   assert.notStrictEqual(await page.locator('#paidOffer').evaluate(el=>el.classList.contains('hidden')),true,'supported SA route should show paid review');
+  assert((await page.locator('#paidBoundary').innerText()).toLowerCase().includes('paid review'));
+
+  // Reset must clear the result view and return the checker to the start.
+  await page.locator('#resetBtn').click();
+  assert.strictEqual(await page.locator('#results').evaluate(el=>el.classList.contains('hidden')),true,'reset should hide results');
+
+  // MTD routes may be checked, but must not expose the paid automation route until separately verified.
+  await page.locator('.option[data-notice="mtd-late-submission"]').click();
+  await page.locator('#noticeDate').fill('2026-09-01');
+  await page.locator('#noticeDeadline').fill('2026-10-01');
+  await page.locator('#checkBtn').click();
+  await page.locator('#results').waitFor({state:'visible',timeout:5000});
+  assert.strictEqual(await page.locator('#paidOffer').evaluate(el=>el.classList.contains('hidden')),true,'MTD submission should hide paid route');
+  assert((await page.locator('#resultTitle').innerText()).length>5);
 
   // Mismatch dates must stop the paid route.
+  await page.locator('.option[data-notice="sa-late-filing"]').click();
+  await page.locator('#noticeDate').fill('2026-09-01');
+  await page.locator('#noticeDeadline').fill('2026-10-05');
+  await page.locator('#checkBtn').click();
+  assert.strictEqual(await page.locator('#paidOffer').evaluate(el=>el.classList.contains('hidden')),true,'deadline mismatch should hide paid route');
+
+  // Unsupported class must stop the paid route.
   await page.locator('#noticeDeadline').fill('2026-10-05');
   await page.locator('#checkBtn').click();
   assert.strictEqual(await page.locator('#paidOffer').evaluate(el=>el.classList.contains('hidden')),true,'deadline mismatch should hide paid route');
@@ -56,11 +77,23 @@ const BUILD='qa-hardened-2026-09-27';
   await page.locator('#authModal').waitFor({state:'visible',timeout:3000});
   await page.getByRole('button',{name:/Send me a secure sign-in link/i}).click();
   assert((await page.locator('#authStatus').innerText()).toLowerCase().includes('enter your email'));
+  await page.getByRole('button',{name:'Close'}).click();
+
+  // Check the narrow/mobile layout and that the primary CTA remains visible.
+  await page.setViewportSize({width:390,height:844});
+  await page.goto(BASE+'/',{waitUntil:'domcontentloaded',timeout:15000});
+  assert(await page.locator('.hero-cta').isVisible(),'primary mobile CTA should remain visible');
+  assert(await page.locator('h1').first().isVisible(),'mobile hero heading should be visible');
 
   // Private case page must not expose case data to anonymous users.
   await page.goto(BASE+'/case.html',{waitUntil:'domcontentloaded',timeout:15000});
-  await page.waitForTimeout(1800);
-  assert((new URL(page.url())).pathname==='/' || (new URL(page.url())).pathname==='/case.html');
+  await page.waitForTimeout(2200);
+  const privatePath=(new URL(page.url())).pathname;
+  assert(privatePath==='/' || privatePath==='/case.html','anonymous case access should resolve to a controlled route');
+  if(privatePath==='/case.html'){
+    const noticeText=(await page.locator('body').innerText()).toLowerCase();
+    assert(noticeText.includes('sign in'),'anonymous case page should show sign-in requirement');
+  }
 
   assert.strictEqual(await page.locator('meta[name="notice-rescue-build"]').getAttribute('content'),BUILD);
 
