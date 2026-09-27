@@ -37,9 +37,9 @@ async function openCheckoutForCase(caseId,statusEl){
     body:JSON.stringify({case_id:caseId})
   });
   const body=await resp.json().catch(()=>({}));
-  if(!resp.ok||!body.checkout_url){
+  if((!resp.ok && body?.error!=='checkout_already_created') || !body.checkout_url){
     if(statusEl){
-      statusEl.textContent=body.error==='case_already_paid' ? 'This case is already marked paid.' : body.error==='payment_provider_not_configured' ? 'Payment is not connected yet. No money has been taken.' : 'We could not open secure checkout yet. Please try again.';
+      statusEl.textContent=body.error==='case_already_paid' ? 'This case is already marked paid.' : body.error==='payment_provider_not_configured' ? 'Payment is not connected yet. No money has been taken.' : body.error==='payment_processing' ? 'A previous payment is still being processed. Do not pay again yet.' : 'We could not open secure checkout yet. Please try again.';
     }
     return;
   }
