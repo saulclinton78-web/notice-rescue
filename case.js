@@ -207,6 +207,10 @@ async function loadCaseDetail(s, caseId){
     return '<span class="case-step '+(active?'active ':'')+(done?'done':'')+'"><b>'+label+'</b></span>';
   }).join('');
 
+  const claimLedger=Array.isArray(reviewPack?.claim_ledger)?reviewPack.claim_ledger:[];
+  const claimLedgerHtml=claimLedger.length
+    ? '<div class="claim-ledger"><span class="eyebrow-small">Claim ledger</span><div>'+claimLedger.map(item=>'<div><span><b>'+esc(item.claim||'Claim')+'</b><small>'+esc(item.evidence||'')+'</small></span><em>'+esc(item.source_key||'No source')+(item.page?' · p.'+item.page:'')+(item.rule_version?' · v'+item.rule_version:'')+'</em></div>').join('')+'</div></div>'
+    : '';
   const reviewPackHtml=reviewPack
     ? reviewPack.status==='ready'
        ? '<section class="review-pack"><div class="review-pack-head"><div><span class="eyebrow-small">Paid review output</span><h3>'+esc(reviewPack.title||'Notice Review pack')+'</h3><p>'+esc(reviewPack.summary||'')+'</p></div><span class="case-status green">'+(reviewApproved?'APPROVED':'READY TO REVIEW')+'</span></div><div class="review-pack-grid"><div><span class="eyebrow-small">Verified deadline</span><strong>'+esc(fmtDate(reviewPack.deadline?.notice))+'</strong><p class="tiny">Reference check: '+esc(fmtDate(reviewPack.deadline?.reference))+'</p><p class="tiny">Rule '+esc(reviewPack.deadline?.rule?.key||'—')+' · v'+esc(reviewPack.deadline?.rule?.version??'—')+' · checked '+esc(reviewPack.deadline?.rule?.checked||'—')+'</p></div><div><span class="eyebrow-small">Evidence</span><ul>'+((reviewPack.evidence||[]).map(x=>'<li>'+esc(x)+'</li>').join('')||'<li>No additional evidence recorded.</li>')+'</ul></div><div><span class="eyebrow-small">Warnings</span><ul>'+((reviewPack.warnings||[]).map(x=>'<li>'+esc(x)+'</li>').join('')||'<li>None recorded.</li>')+'</ul></div></div><div class="draft-block"><span class="eyebrow-small">Draft response wording</span>'+ (reviewApproved ? '<p class="tiny"><strong>Approved.</strong> This version is saved in your case. Nothing is sent to HMRC automatically.</p><pre>'+esc(reviewPack.draft||'')+'</pre>' : '<textarea id="reviewDraft" rows="14">'+esc(reviewPack.draft||'')+'</textarea><button class="primary full" id="approveReviewBtn" type="button">Approve this draft <span>→</span></button><p class="tiny" id="reviewApprovalStatus"><strong>Approval required.</strong> Nothing is sent to HMRC automatically.</p>') +'</div></section>'
@@ -224,6 +228,7 @@ async function loadCaseDetail(s, caseId){
     '<p class="tiny"><strong>Document check:</strong> '+esc(extractionMessage)+'</p>',
     extractedFieldsHtml,
     reviewPackHtml,
+    claimLedgerHtml,
     '<div class="dossier-grid">',
     '<div><span class="eyebrow-small">What the free check found</span><p>'+esc(assessment.summary||'The free check is saved. Your paid review will work from the notice and the facts you supplied.')+'</p><p class="tiny">'+esc(assessment.pathNote||'')+'</p></div>',
     '<div><span class="eyebrow-small">Evidence to gather</span><ul>'+ (evidenceHtml||'<li>No extra evidence list is recorded yet.</li>') +'</ul></div>',
