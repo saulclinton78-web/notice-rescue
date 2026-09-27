@@ -172,7 +172,10 @@ async function loadCaseDetail(s, caseId){
     document_extracted:'Notice text extracted',
     document_extraction_blocked:'Manual document review required',
     checkout_created:'Secure checkout opened',
-    payment_confirmed:'Payment confirmed'
+    payment_confirmed:'Payment confirmed',
+    review_pack_ready:'Review pack ready',
+    review_pack_blocked:'Review pack stopped',
+    review_pack_approved:'Review pack approved'
   };
   const eventHtml=(events||[]).map(ev=>{
     const when=new Date(ev.created_at).toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'});
