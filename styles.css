@@ -343,3 +343,9 @@ footer{background:var(--paper);border-top:1px solid var(--line);padding:26px 0}
 .claim-ledger small{margin-top:3px;color:var(--muted);font-size:10px}
 .claim-ledger em{font-style:normal;color:var(--muted);font-size:9px;letter-spacing:.04em;text-transform:uppercase;white-space:nowrap}
 @media (max-width:760px){.claim-ledger>div>div{display:grid}.claim-ledger em{white-space:normal}}
+
+.notice-recovery{margin-top:24px;padding:22px;border:1px solid var(--line);background:#f7f1e8;display:grid;grid-template-columns:minmax(0,1fr) 310px;gap:24px;align-items:start}
+.notice-recovery h4{margin:6px 0 8px;font-family:var(--serif);font-size:23px}
+.notice-recovery .resume-action{padding:0;background:transparent;border:0}
+.notice-recovery input{background:var(--white)}
+@media (max-width:760px){.notice-recovery{grid-template-columns:1fr}}
