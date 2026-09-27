@@ -37,7 +37,7 @@ const BUILD='qa-hardened-2026-09-27';
   await page.locator('#results').waitFor({state:'visible',timeout:5000});
   assert(await page.locator('#resultTitle').innerText());
   assert.notStrictEqual(await page.locator('#paidOffer').evaluate(el=>el.classList.contains('hidden')),true,'supported SA route should show paid review');
-  assert((await page.locator('#paidBoundary').innerText()).toLowerCase().includes('paid review'));
+  assert((await page.locator('#paidBoundary').innerText()).toLowerCase().includes('paid route'));
 
   // Reset must clear the result view and return the checker to the start.
   await page.locator('#resetBtn').click();
