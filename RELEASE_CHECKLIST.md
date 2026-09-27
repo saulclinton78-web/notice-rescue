@@ -18,6 +18,9 @@
 - Paid cases transition to `review`.
 - Payment return pages poll briefly for delayed webhook confirmation.
 - Case detail shows a workflow timeline, evidence, source links and audit history.
+- Paid cases get a versioned review pack; unsupported reasons, deadline mismatches and unreadable documents stop before drafting.
+- Paid review packs require an explicit user approval step; nothing is sent to HMRC automatically.
+- Notice PDF extraction is idempotent and records complete/blocked/failed states with audit events.
 - Supabase browser SDK is pinned to a tested version.
 - JavaScript syntax checks pass.
 - Rule regression suite covers thousands of generated date/reason combinations.
