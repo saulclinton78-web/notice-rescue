@@ -108,7 +108,13 @@ async function startPaidReview(){
   if(ue){await sb.from('cases').delete().eq('id',caseId).eq('owner_id',s.user.id);status.textContent='The notice could not be uploaded securely. Please try again.';return;}
   const {error:de}=await sb.from('case_documents').insert({case_id:caseId,owner_id:s.user.id,storage_path:path,filename:file.name,mime_type:file.type||null,file_size:file.size,document_role:'notice',extraction_status:'pending'});
   if(de){await sb.storage.from('case-documents').remove([path]);await sb.from('cases').delete().eq('id',caseId).eq('owner_id',s.user.id);status.textContent='The notice uploaded, but we could not finish the case record. Please try again.';return;}
-  sb.functions.invoke('extract-notice',{body:{case_id:caseId}}).catch(function(){ return null; });
+  status.textContent='Checking the PDF before payment…';
+  const extraction=await sb.functions.invoke('extract-notice',{body:{case_id:caseId}});
+  if(extraction.error || extraction.data?.status!=='complete'){
+    const message=extraction.data?.reason || (extraction.error?.message || 'We stopped before payment because the notice could not be safely read.');
+    status.textContent=message+' No payment has been taken. Your private case is saved.';
+    return;
+  }
   await openCheckoutForCase(caseId,status);
   await loadCases(s);
   } catch(e) {
