@@ -126,14 +126,17 @@ async function loadCaseDetail(s, caseId){
     extractionStatus==='failed' ? 'Automatic extraction failed; the case can continue with manual review.' :
     extractionStatus==='processing' ? 'The document is being checked now.' :
     'Notice received; the document check is waiting to start.';
-  const statusLabel=caseRow.status==='review'?'In review':caseRow.status==='ready'?'Ready to review':caseRow.status==='delivered'?'Delivered':caseRow.status==='closed'?'Closed':caseRow.status==='escalated'?'Human review':caseRow.status==='classified'?'Waiting for payment':'In progress';
+  let statusLabel=caseRow.status==='review'?'In review':caseRow.status==='ready'?'Ready to review':caseRow.status==='delivered'?'Delivered':caseRow.status==='closed'?'Closed':caseRow.status==='escalated'?'Human review':caseRow.status==='classified'?'Waiting for payment':'In progress';
   const amount=caseRow.amount_pence?new Intl.NumberFormat('en-GB',{style:'currency',currency:caseRow.currency||'GBP'}).format(caseRow.amount_pence/100):'£39';
   const created=new Date(caseRow.created_at);
   let reviewPack=null;
   if(['review','ready','delivered','closed'].includes(caseRow.status)){
     const generated=await sb.functions.invoke('generate-review-pack',{body:{case_id:caseId}});
     reviewPack=generated.data?.output?.content||null;
-    if(reviewPack?.status==='ready') caseRow.status='ready';
+    if(reviewPack?.status==='ready'){
+      caseRow.status='ready';
+      statusLabel='Ready to review';
+    }
   }
   const assessment=caseRow.assessment&&typeof caseRow.assessment==='object'?caseRow.assessment:{};
   const evidence=Array.isArray(assessment.evidence)?assessment.evidence:[];
