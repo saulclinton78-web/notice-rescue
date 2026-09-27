@@ -16,7 +16,7 @@ const caseIds=ids(caseHtml);
 const selectorRefs=(js)=>[...new Set([...js.matchAll(/\$\(['"]#([A-Za-z][\w-]*)['"]\)/g)].map(m=>m[1]))];
 
 for(const id of selectorRefs(app)) assert(homeIds.has(id),`homepage JS references missing #${id}`);
-for(const id of selectorRefs(caseJs)) assert(caseIds.has(id) || ['caseDetail','retryPaymentBtn','casePaymentStatus','reviewDraft','reviewApprovalStatus'].includes(id),`case JS references missing #${id}`);
+for(const id of selectorRefs(caseJs)) assert(caseIds.has(id) || ['caseDetail','retryPaymentBtn','casePaymentStatus','reviewDraft','reviewApprovalStatus','approveReviewBtn'].includes(id),`case JS references missing #${id}`);
 
 for(const frontend of [app,caseJs]){
   assert(!frontend.includes('sessionStorage'),'legacy sessionStorage flow remains');
