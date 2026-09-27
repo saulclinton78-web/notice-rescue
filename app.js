@@ -124,6 +124,10 @@ if (typeof document !== 'undefined') {
     }
   });
   async function saveCaseAndContinue() {
+ const cta=$('#paidCta');
+ if(cta?.dataset.busy==='1') return;
+ if(cta) { cta.dataset.busy='1'; cta.disabled=true; }
+ try {
  const session=await getSession();
  if(!session){
    const input={notice:STATE.notice,noticeDate:$('#noticeDate').value,noticeDeadline:$('#noticeDeadline').value,today:todayISO(),reason:$('#reason').value,filedDate:$('#filedDate').value};
@@ -161,6 +165,12 @@ if (typeof document !== 'undefined') {
    return;
  }
  window.location.href=checkoutData.checkout_url;
+ }
+ } catch(e) {
+   $('#paidStatus').textContent='Something went wrong while opening the private case. Please try again.';
+ } finally {
+   if(cta) { cta.dataset.busy=''; cta.disabled=false; }
+ }
 }
   async function refreshAuthUi(showMessage=false){
     if(!supabaseClient) return null;
