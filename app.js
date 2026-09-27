@@ -211,10 +211,22 @@ if (typeof document !== 'undefined') {
     const session=await getSession();
     if(!session){ $('#paymentStatus').textContent='Sign in to verify the payment against your private case.'; return; }
     const caseId=params.get('case_id');
-    const {data:payment,error}=await supabaseClient.from('payments').select('status,paid_at,amount_pence').eq('case_id',caseId).order('created_at',{ascending:false}).limit(1).maybeSingle();
-    if(error){ $('#paymentStatus').textContent='We could not verify the payment record yet. Do not pay again; try again shortly.'; return; }
-    if(payment?.status==='paid'){ $('#paymentTitle').textContent='Review payment verified'; $('#paymentStatus').textContent='Your £39 payment is recorded. Your private case is now queued for review.'; }
-    else { $('#paymentTitle').textContent='Payment still verifying'; $('#paymentStatus').textContent='We have your return from checkout, but the payment record is not marked paid yet. Do not pay again; the system will reconcile the webhook.'; }
+    for(let attempt=0;attempt<6;attempt++){
+      const {data:payment,error}=await supabaseClient.from('payments').select('status,paid_at,amount_pence').eq('case_id',caseId).order('created_at',{ascending:false}).limit(1).maybeSingle();
+      if(error){ $('#paymentStatus').textContent='We could not verify the payment record yet. Do not pay again; try again shortly.'; return; }
+      if(payment?.status==='paid'){
+        $('#paymentTitle').textContent='Review payment verified';
+        $('#paymentStatus').textContent='Your £39 payment is recorded. Your private case is now in the review queue.';
+        return;
+      }
+      if(attempt<5){
+        $('#paymentTitle').textContent='Payment still verifying';
+        $('#paymentStatus').textContent='We have your return from checkout. Waiting for the payment confirmation; do not pay again.';
+        await new Promise(resolve=>setTimeout(resolve,2000));
+      }
+    }
+    $('#paymentTitle').textContent='Payment still verifying';
+    $('#paymentStatus').textContent='The payment record has not confirmed yet. Do not pay again; refresh this page shortly or open your case to check again.';
   }
   supabaseClient?.auth.onAuthStateChange((event, session)=>{
     $('#accountBtn').textContent=session?'My case':'Sign in';
