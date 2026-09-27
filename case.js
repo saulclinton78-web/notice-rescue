@@ -27,6 +27,27 @@ async function loadCases(s){
   }).join('');
 }
 
+async function openCheckoutForCase(caseId,statusEl){
+  const s=await session();
+  if(!s){ if(statusEl)statusEl.textContent='Your sign-in session is no longer active. Please sign in again.'; return; }
+  if(statusEl)statusEl.textContent='Opening secure checkout…';
+  const resp=await fetch(SUPABASE_URL+'/functions/v1/create-checkout-session',{
+    method:'POST',
+    headers:{'Content-Type':'application/json','Authorization':'Bearer '+s.access_token,'apikey':SUPABASE_PUBLISHABLE_KEY},
+    body:JSON.stringify({case_id:caseId})
+  });
+  const body=await resp.json().catch(()=>({}));
+  if(!resp.ok||!body.checkout_url){
+    if(statusEl){
+      statusEl.textContent=body.error==='case_already_paid' ? 'This case is already marked paid.' : body.error==='payment_provider_not_configured' ? 'Payment is not connected yet. No money has been taken.' : 'We could not open secure checkout yet. Please try again.';
+    }
+    return;
+  }
+  localStorage.removeItem('noticeRescuePendingCase');
+  localStorage.removeItem('noticeRescueAuthIntent');
+  location.href=body.checkout_url;
+}
+
 async function startPaidReview(){
   const s=await session(); if(!s){showNotice('Your sign-in session is no longer active. Please sign in again.','error');return;}
   const file=$('#caseFile')?.files?.[0]; const status=$('#reviewStatus');
@@ -56,13 +77,8 @@ async function startPaidReview(){
   const {error:de}=await sb.from('case_documents').insert({case_id:caseId,owner_id:s.user.id,storage_path:path,filename:file.name,mime_type:file.type||null,file_size:file.size,document_role:'notice',extraction_status:'pending'});
   if(de){status.textContent='The notice uploaded, but we could not finish the case record.';return;}
   await sb.from('case_events').insert({case_id:caseId,owner_id:s.user.id,event_type:'notice_uploaded',event_data:{filename:file.name,size:file.size}});
-  status.textContent='Opening secure checkout…';
-  const active=await session();
-  const resp=await fetch(`${SUPABASE_URL}/functions/v1/create-checkout-session`,{method:'POST',headers:{'Content-Type':'application/json','Authorization':`Bearer ${active.access_token}`,'apikey':SUPABASE_PUBLISHABLE_KEY},body:JSON.stringify({case_id:caseId})});
-  const body=await resp.json().catch(()=>({}));
-  if(!resp.ok||!body.checkout_url){status.textContent=body.error==='payment_provider_not_configured'?'Payment is not connected yet. Your private case is saved — no money has been taken.':'We could not open checkout yet.';await loadCases(active);return;}
-  localStorage.removeItem('noticeRescuePendingCase'); localStorage.removeItem('noticeRescueAuthIntent');
-  location.href=body.checkout_url;
+  await openCheckoutForCase(caseId,status);
+  await loadCases(s);
 }
 
 
@@ -102,10 +118,14 @@ async function loadCaseDetail(s, caseId){
       <div class="resume-action">
         <p class="eyebrow-small">Payment</p>
         <h3>${amount}</h3>
-        <p class="tiny">${caseRow.status==='paid'?'Payment recorded. Do not pay again.':'Payment has not been confirmed for this case.'}</p>
+        <p class="tiny" id="casePaymentStatus">${caseRow.status==='paid'?'Payment recorded. Do not pay again.':'Payment has not been confirmed for this case. You can open a fresh secure checkout; any older pending checkout is closed first.'}</p>
+        ${caseRow.status==='paid' ? '' : '<button class="secondary full" id="retryPaymentBtn" type="button">Try payment again <span>→</span></button>'}
         <a class="secondary full" href="/case.html">Back to all cases</a>
       </div>
     </section>`);
+  if(caseRow.status!=='paid'){
+    $('#retryPaymentBtn')?.addEventListener('click',()=>openCheckoutForCase(caseId,$('#casePaymentStatus')));
+  }
 }
 
 async function boot(){
