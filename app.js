@@ -154,7 +154,6 @@ if (typeof document !== 'undefined') {
  if(uploadError){ await supabaseClient.from('cases').delete().eq('id',caseId).eq('owner_id',session.user.id); paidStatus.textContent='The document could not be securely uploaded. Please try again.'; return; }
  const {error:docError}=await supabaseClient.from('case_documents').insert({case_id:caseId,owner_id:session.user.id,storage_path:path,filename:file.name,mime_type:file.type||null,file_size:file.size,document_role:'notice',extraction_status:'pending'});
  if(docError){ paidStatus.textContent='The file uploaded, but we could not finish the case record. Please contact support.'; return; }
- await supabaseClient.from('case_events').insert({case_id:caseId,owner_id:session.user.id,event_type:'notice_uploaded',event_data:{filename:file.name,size:file.size}});
  paidStatus.textContent='Opening secure checkout…';
  const {data:{session:activeSession}}=await supabaseClient.auth.getSession();
  const fnUrl=`${SUPABASE_URL}/functions/v1/create-checkout-session`;
