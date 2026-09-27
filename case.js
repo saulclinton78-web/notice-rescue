@@ -16,13 +16,20 @@ async function loadCases(s){
   const {data,error}=await sb.from('cases').select('id,status,notice_class,notice_title,issue_date,deadline_date,amount_pence,currency,created_at,updated_at').order('created_at',{ascending:false});
   if(error){ list.innerHTML='<div class="case-empty"><h2>We could not load your cases.</h2><p>Please refresh and try again.</p></div>'; return; }
   if(!data?.length){ list.innerHTML='<div class="case-empty"><p class="eyebrow-small">Nothing saved yet</p><h2>Your first case starts with the letter.</h2><p>Use the free checker to understand the notice, then save it here when you are ready.</p><a class="quiet-link" href="/">Start with my notice →</a></div>'; return; }
+
+  const caseIds=data.map(c=>c.id);
+  const {data:payments}=await sb.from('payments').select('case_id,status,paid_at,created_at').in('case_id',caseIds).order('created_at',{ascending:false});
+  const paymentMap={};
+  (payments||[]).forEach(p=>{ if(!paymentMap[p.case_id]) paymentMap[p.case_id]=p; });
+
   list.innerHTML='<div class="case-list-head"><p class="eyebrow-small">Your saved work</p><span>'+data.length+' case'+(data.length===1?'':'s')+'</span></div>'+data.map(c=>{
-    const status=c.status==='paid'?'Review paid':c.status==='classified'?'Waiting for review':c.status==='escalated'?'Human review':'In progress';
-    const tone=c.status==='paid'?'green':c.status==='escalated'?'amber':'neutral';
+    const payment=paymentMap[c.id];
+    const status=c.status==='review'?'In review':c.status==='ready'?'Ready to review':c.status==='delivered'?'Delivered':c.status==='closed'?'Closed':c.status==='classified'?(payment?.status==='paid'?'Payment received':'Waiting for payment'):c.status==='escalated'?'Human review':'In progress';
+    const tone=c.status==='review'||payment?.status==='paid'?'green':c.status==='escalated'?'amber':'neutral';
     return `<article class="case-card">
       <div class="case-card-top"><div><span class="case-ref">NR-${c.id.slice(0,8).toUpperCase()}</span><h2>${esc(c.notice_title||'HMRC notice')}</h2></div><span class="case-status ${tone}">${status}</span></div>
       <div class="case-meta"><span><b>Notice date</b>${fmtDate(c.issue_date)}</span><span><b>Deadline</b>${fmtDate(c.deadline_date)}</span><span><b>Opened</b>${new Intl.DateTimeFormat('en-GB',{day:'numeric',month:'short',year:'numeric'}).format(new Date(c.created_at))}</span></div>
-      <div class="case-card-foot"><span>${c.status==='paid'?'Your review is in the queue.':'The case is saved privately to your account.'}</span><a href="?case_id=${encodeURIComponent(c.id)}" data-case-id="${c.id}" class="case-link">View case →</a></div>
+      <div class="case-card-foot"><span>${payment?.status==='paid'?'Payment received. Your case is in the review queue.':c.status==='escalated'?'The case is outside the safe automated route.':'The case is saved privately to your account.'}</span><a href="?case_id=${encodeURIComponent(c.id)}" data-case-id="${c.id}" class="case-link">View case →</a></div>
     </article>`;
   }).join('');
 }
