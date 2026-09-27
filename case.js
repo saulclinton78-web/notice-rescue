@@ -86,6 +86,7 @@ async function startPaidReview(){
   if(ue){await sb.from('cases').delete().eq('id',caseId).eq('owner_id',s.user.id);status.textContent='The notice could not be uploaded securely. Please try again.';return;}
   const {error:de}=await sb.from('case_documents').insert({case_id:caseId,owner_id:s.user.id,storage_path:path,filename:file.name,mime_type:file.type||null,file_size:file.size,document_role:'notice',extraction_status:'pending'});
   if(de){await sb.storage.from('case-documents').remove([path]);await sb.from('cases').delete().eq('id',caseId).eq('owner_id',s.user.id);status.textContent='The notice uploaded, but we could not finish the case record. Please try again.';return;}
+  sb.functions.invoke('extract-notice',{body:{case_id:caseId}}).catch(function(){ return null; });
   await openCheckoutForCase(caseId,status);
   await loadCases(s);
   } catch(e) {
@@ -108,7 +109,7 @@ async function loadCaseDetail(s, caseId){
     host.insertAdjacentHTML('beforebegin','<section id="caseDetail" class="resume-panel"><div><p class="eyebrow-small">Case</p><h2>We could not open that case.</h2><p>The case may not exist or may no longer be available to this account.</p></div></section>');
     return;
   }
-  const {data:docs}=await sb.from('case_documents').select('filename,storage_path,document_role,created_at').eq('case_id',caseId).order('created_at',{ascending:false});
+  const {data:docs}=await sb.from('case_documents').select('filename,storage_path,document_role,extraction_status,metadata,created_at').eq('case_id',caseId).order('created_at',{ascending:false});
   const {data:events}=await sb.from('case_events').select('event_type,event_data,created_at').eq('case_id',caseId).order('created_at',{ascending:true});
   let documentLink='';
   const noticeDoc=docs?.find(d=>d.document_role==='notice');
