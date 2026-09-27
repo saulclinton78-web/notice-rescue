@@ -1,5 +1,6 @@
 const SUPABASE_URL = 'https://gdxavpuhaevplwanutfo.supabase.co';
 const SUPABASE_PUBLISHABLE_KEY = 'sb_publishable_P_5JOkz_7eA9WV9-UY_Gow_JzX4WftM';
+const PRODUCTION_APP_URL = 'https://notice-rescue.vercel.app';
 const supabaseClient = (typeof window !== 'undefined' && window.supabase) ? window.supabase.createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY) : null;
 const STATE = { notice: 'sa-late-filing' };
 const SOURCES = {
@@ -112,7 +113,7 @@ if (typeof document !== 'undefined') {
     $('#authStatus').textContent='Sending a fresh secure sign-in link…';
     const {error}=await supabaseClient.auth.signInWithOtp({
       email,
-      options:{emailRedirectTo:window.location.origin, shouldCreateUser:true}
+      options:{emailRedirectTo:PRODUCTION_APP_URL+'/', shouldCreateUser:true}
     });
     localStorage.setItem('noticeRescueAuthLastSent',String(Date.now()));
     if(error){
