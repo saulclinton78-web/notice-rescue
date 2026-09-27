@@ -125,6 +125,65 @@ async function startPaidReview(){
 }
 
 
+async function replaceNoticeForCase(caseId){
+  const statusEl=$('#noticeRecoveryStatus');
+  const button=$('#replaceNoticeBtn');
+  const input=$('#recoveryFile');
+  const s=await session();
+  if(!s){ if(statusEl)statusEl.textContent='Your sign-in session is no longer active. Please sign in again.'; return; }
+  const file=input?.files?.[0];
+  if(!file){ if(statusEl)statusEl.textContent='Choose the HMRC notice first.'; return; }
+  if((file.type&&file.type!=='application/pdf') && !/\.pdf$/i.test(file.name)){
+    if(statusEl)statusEl.textContent='At this stage we accept PDF notices only.';
+    return;
+  }
+  if(file.size>12*1024*1024){ if(statusEl)statusEl.textContent='That file is too large. Please use a file under 12MB.'; return; }
+
+  if(button){button.disabled=true;button.dataset.busy='1';}
+  try{
+    if(statusEl)statusEl.textContent='Uploading the notice…';
+    const safeName=file.name.replace(/[^a-zA-Z0-9._-]/g,'_');
+    const path=`${s.user.id}/${caseId}/${Date.now()}-${safeName}`;
+    const {error:ue}=await sb.storage.from('case-documents').upload(path,file,{contentType:'application/pdf',upsert:false});
+    if(ue){if(statusEl)statusEl.textContent='The notice could not be uploaded securely. Try the file again.';return;}
+
+    const {error:de}=await sb.from('case_documents').insert({
+      case_id:caseId,
+      owner_id:s.user.id,
+      storage_path:path,
+      filename:file.name,
+      mime_type:'application/pdf',
+      file_size:file.size,
+      document_role:'notice',
+      extraction_status:'pending'
+    });
+    if(de){
+      await sb.storage.from('case-documents').remove([path]);
+      if(statusEl)statusEl.textContent='The notice uploaded, but the case record could not be updated.';
+      return;
+    }
+
+    if(statusEl)statusEl.textContent='Checking the PDF…';
+    const extraction=await sb.functions.invoke('extract-notice',{body:{case_id:caseId}});
+    if(extraction.error || extraction.data?.status!=='complete'){
+      if(statusEl)statusEl.textContent=(extraction.data?.reason||'We stopped because the notice could not be safely read.')+' No payment was taken.';
+      return;
+    }
+
+    const {data:caseRow}=await sb.from('cases').select('status').eq('id',caseId).maybeSingle();
+    if(['classified','intake'].includes(caseRow?.status)){
+      await openCheckoutForCase(caseId,statusEl);
+    }else{
+      if(statusEl)statusEl.textContent='Notice checked. The case can now continue to review.';
+      await loadCaseDetail(s,caseId);
+    }
+  }catch(_){
+    if(statusEl)statusEl.textContent='Something went wrong while replacing the notice. Please try again.';
+  }finally{
+    if(button){button.disabled=false;button.dataset.busy='';}
+  }
+}
+
 async function loadCaseDetail(s, caseId){
   if(!caseId) return;
   const host=$('#casesList');
@@ -239,6 +298,9 @@ async function loadCaseDetail(s, caseId){
     '<p class="tiny">Notice date: '+fmtDate(caseRow.issue_date)+' · Deadline: '+fmtDate(caseRow.deadline_date)+' · Basis: '+esc(caseRow.deadline_basis||'—')+'</p>',
     documentLink ? '<p>'+documentLink+'</p>' : '<p class="tiny">No notice document is currently available.</p>',
     '<p class="tiny"><strong>Document check:</strong> '+esc(extractionMessage)+'</p>',
+    (!['escalated','closed','delivered'].includes(caseRow.status) && extractionStatus!=='complete')
+      ? '<section class="notice-recovery"><div><span class="eyebrow-small">Need to try the document again?</span><h4>Replace the HMRC notice</h4><p class="tiny">Upload a clearer PDF and we will run the document check again. We will not take payment until the notice passes the safe document check.</p></div><div class="resume-action"><label for="recoveryFile">HMRC notice PDF</label><input id="recoveryFile" type="file" accept=".pdf" /><button class="secondary full" id="replaceNoticeBtn" type="button">Check this notice again <span>→</span></button><p class="tiny" id="noticeRecoveryStatus"></p></div></section>'
+      : '',
     extractedFieldsHtml,
     reviewPackHtml,
     claimLedgerHtml,
@@ -262,6 +324,9 @@ async function loadCaseDetail(s, caseId){
   host.insertAdjacentHTML('beforebegin',detailHtml);
   if(reviewPack?.status==='ready' && !reviewApproved){
     $('#approveReviewBtn')?.addEventListener('click',()=>approveReviewPack(caseId));
+  }
+  if(!['escalated','closed','delivered'].includes(caseRow.status) && extractionStatus!=='complete'){
+    $('#replaceNoticeBtn')?.addEventListener('click',()=>replaceNoticeForCase(caseId));
   }
   if(!['review','ready','delivered','closed'].includes(caseRow.status)){
     $('#retryPaymentBtn')?.addEventListener('click',()=>openCheckoutForCase(caseId,$('#casePaymentStatus')));
