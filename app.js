@@ -129,7 +129,7 @@ if (typeof document !== 'undefined') {
    const input={notice:STATE.notice,noticeDate:$('#noticeDate').value,noticeDeadline:$('#noticeDeadline').value,today:todayISO(),reason:$('#reason').value,filedDate:$('#filedDate').value};
    const assessment=calculateResult(input);
    localStorage.setItem('noticeRescuePendingCase',JSON.stringify({...input,assessment}));
-   sessionStorage.setItem('noticeRescueAuthIntent','resume-review');
+   localStorage.setItem('noticeRescueAuthIntent','resume-review');
    await openAuth();
    $('#authStatus').textContent='After you sign in, you will return to your private case page to upload the notice.';
    return;
@@ -189,7 +189,15 @@ if (typeof document !== 'undefined') {
   $('#paymentModal').addEventListener('click', e=>{ if(e.target.id==='paymentModal') $('#paymentModal').classList.add('hidden'); });
   async function verifyPaymentReturn(){
     const params=new URLSearchParams(location.search);
-    if(params.get('payment')!=='success' || !params.get('case_id') || !supabaseClient) return;
+    if(!params.get('payment') || !params.get('case_id') || !supabaseClient) return;
+    const paymentState=params.get('payment');
+    if(paymentState==='cancelled'){
+      $('#paymentModal').classList.remove('hidden');
+      $('#paymentTitle').textContent='Checkout cancelled';
+      $('#paymentStatus').textContent='No payment was taken. Your private case is still saved, so you can return to the case area and try again when you are ready.';
+      return;
+    }
+    if(paymentState!=='success') return;
     $('#paymentModal').classList.remove('hidden');
     const session=await getSession();
     if(!session){ $('#paymentStatus').textContent='Sign in to verify the payment against your private case.'; return; }
