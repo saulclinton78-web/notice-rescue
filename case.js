@@ -65,21 +65,67 @@ async function startPaidReview(){
   location.href=body.checkout_url;
 }
 
+
+async function loadCaseDetail(s, caseId){
+  if(!caseId) return;
+  const host=$('#casesList');
+  const existing=$('#caseDetail');
+  if(existing) existing.remove();
+  const {data:caseRow,error}=await sb.from('cases')
+    .select('id,status,notice_class,notice_title,issue_date,deadline_date,deadline_basis,amount_pence,currency,created_at,updated_at')
+    .eq('id',caseId).maybeSingle();
+  if(error || !caseRow){
+    host.insertAdjacentHTML('beforebegin','<section id="caseDetail" class="resume-panel"><div><p class="eyebrow-small">Case</p><h2>We could not open that case.</h2><p>The case may not exist or may no longer be available to this account.</p></div></section>');
+    return;
+  }
+  const {data:docs}=await sb.from('case_documents').select('filename,storage_path,document_role,created_at').eq('case_id',caseId).order('created_at',{ascending:false});
+  let documentLink='';
+  const noticeDoc=docs?.find(d=>d.document_role==='notice');
+  if(noticeDoc){
+    const signed=await sb.storage.from('case-documents').createSignedUrl(noticeDoc.storage_path,300);
+    if(!signed.error && signed.data?.signedUrl){
+      documentLink='<a class="quiet-link" target="_blank" rel="noopener" href="'+signed.data.signedUrl+'">Open uploaded notice →</a>';
+    }
+  }
+  const statusLabel=caseRow.status==='paid'?'Review paid':caseRow.status==='escalated'?'Human review':caseRow.status==='classified'?'Waiting for review':'In progress';
+  const amount=caseRow.amount_pence?new Intl.NumberFormat('en-GB',{style:'currency',currency:caseRow.currency||'GBP'}).format(caseRow.amount_pence/100):'£39';
+  const created=new Date(caseRow.created_at);
+  host.insertAdjacentHTML('beforebegin',`
+    <section id="caseDetail" class="resume-panel">
+      <div>
+        <p class="eyebrow-small">Case NR-${caseRow.id.slice(0,8).toUpperCase()}</p>
+        <h2>${esc(caseRow.notice_title||'HMRC notice')}</h2>
+        <p>Current status: <strong>${statusLabel}</strong>. Opened ${created.toLocaleDateString('en-GB',{day:'numeric',month:'long',year:'numeric'})}.</p>
+        <p class="tiny">Notice date: ${fmtDate(caseRow.issue_date)} · Deadline: ${fmtDate(caseRow.deadline_date)} · Basis: ${esc(caseRow.deadline_basis||'—')}</p>
+        ${documentLink ? '<p>'+documentLink+'</p>' : '<p class="tiny">No notice document is currently available.</p>'}
+      </div>
+      <div class="resume-action">
+        <p class="eyebrow-small">Payment</p>
+        <h3>${amount}</h3>
+        <p class="tiny">${caseRow.status==='paid'?'Payment recorded. Do not pay again.':'Payment has not been confirmed for this case.'}</p>
+        <a class="secondary full" href="/case.html">Back to all cases</a>
+      </div>
+    </section>`);
+}
+
 async function boot(){
   if(!sb){showNotice('Account service is temporarily unavailable.','error');return;}
   const s=await session();
   if(!s){showNotice('You need to sign in to view your private cases.','error');setTimeout(()=>location.href='/',1200);return;}
   $('#signOutBtn').addEventListener('click',async()=>{await sb.auth.signOut();location.href='/';});
-  const pending=JSON.parse(sessionStorage.getItem('noticeRescuePendingCase')||'null');
+  const pending=JSON.parse(localStorage.getItem('noticeRescuePendingCase')||'null');
   const intent=localStorage.getItem('noticeRescueAuthIntent');
   if((intent==='resume-review'||new URLSearchParams(location.search).get('resume')==='review')&&pending){
     $('#resumePanel').classList.remove('hidden');
   }
   $('#startReviewBtn').addEventListener('click',startPaidReview);
   const params=new URLSearchParams(location.search);
+  if(params.get('case_id')) await loadCaseDetail(s,params.get('case_id'));
   if(params.get('payment')==='success'&&params.get('case_id')){
     const {data:p}=await sb.from('payments').select('status,paid_at,amount_pence').eq('case_id',params.get('case_id')).maybeSingle();
     showNotice(p?.status==='paid'?'Payment received. Your review is now in the queue.':'We have your return from checkout. The payment record is still catching up; do not pay again.','success');
+  } else if(params.get('payment')==='cancelled'&&params.get('case_id')){
+    showNotice('Checkout was cancelled. No payment was taken, and your private case remains saved.','info');
   }
   await loadCases(s);
 }
