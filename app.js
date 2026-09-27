@@ -69,15 +69,28 @@ if (typeof document !== 'undefined') {
     $('#clockChip').textContent = delta < 0 ? 'PAST' : delta <= 7 ? 'URGENT' : 'LIVE';
     $('#clockChip').className = `clock-chip ${delta<0?'bad':delta<=7?'warn':'good'}`;
   }
-  $$('.option').forEach(btn => btn.addEventListener('click', () => { $$('.option').forEach(b=>b.classList.remove('active')); btn.classList.add('active'); STATE.notice=btn.dataset.notice; renderClock(); }));
-  $('#noticeDate').addEventListener('change', renderClock);
+  function invalidateResults(){
+    const results=$('#results');
+    if(results && !results.classList.contains('hidden')){
+      results.classList.add('hidden');
+      $('#progress').textContent='Step 1 of 4';
+      $('#paidStatus').textContent='';
+      $('#paidOffer')?.classList.add('hidden');
+      location.hash='checker';
+    }
+  }
+  $('.option').forEach(btn => btn.addEventListener('click', () => { $('.option').forEach(b=>b.classList.remove('active')); btn.classList.add('active'); STATE.notice=btn.dataset.notice; invalidateResults(); renderClock(); }));
+  $('#noticeDate').addEventListener('change', ()=>{invalidateResults();renderClock();});
+  $('#noticeDeadline').addEventListener('change', invalidateResults);
+  $('#reason').addEventListener('change', invalidateResults);
+  $('#filedDate').addEventListener('change', invalidateResults);
   $('#checkBtn').addEventListener('click', () => { const input = {notice:STATE.notice, noticeDate:$('#noticeDate').value, noticeDeadline:$('#noticeDeadline').value, today:todayISO(), reason:$('#reason').value, filedDate:$('#filedDate').value}; const r = calculateResult(input); $('#statusPill').textContent = r.kind==='unsupported' ? 'WE STOPPED HERE' : r.kind==='late-window' ? 'DEADLINE NEEDS ATTENTION' : 'WE CHECKED THE BASICS'; $('#statusPill').className = `status-pill ${r.kind==='unsupported'||r.kind==='late-window'?'danger':''}`; $('#resultTitle').textContent=r.title; $('#resultSummary').textContent=r.summary; $('#resultDeadline').textContent=r.deadline?fmt(r.deadline):'Not calculated'; $('#deadlineStatus').textContent = r.deadline ? (r.deadlineMatch === false ? 'The dates do not line up. Follow the notice and use a human review route rather than guessing.' : r.noticeDeadline ? (r.remaining<0 ? 'The date on the notice has passed. Check the notice instructions and late-appeal route.' : (r.remaining + ' days remain against the date you entered.')) : (r.remaining<0 ? 'The reference date has passed and the notice deadline was not entered.' : (r.remaining + ' days remain on the reference calculation.'))) : 'We stopped because this notice is outside our supported cases.'; $('#resultPath').textContent=r.path; $('#pathNote').textContent=r.pathNote; $('#penaltyContext').textContent=r.penalty; $('#evidenceList').innerHTML=r.evidence.map(x=>`<li>${x}</li>`).join(''); $('#avoidList').innerHTML=r.avoid.map(x=>`<li>${x}</li>`).join(''); $('#sourceList').innerHTML=r.sources.map(s=>`<a class="source-item" href="${s.url}" target="_blank" rel="noopener noreferrer"><span>${s.label}</span><small>${s.key||'HMRC source'} · checked ${s.checked||'—'}</small></a>`).join(''); const paidOffer=$('#paidOffer');
   const paidBoundary=$('#paidBoundary');
   const paidAllowed=STATE.notice==='sa-late-filing' && r.kind!=='unsupported' && r.deadlineMatch!==false && !!input.noticeDate && !!input.noticeDeadline;
   if(paidOffer) paidOffer.classList.toggle('hidden',!paidAllowed);
   if(paidBoundary) paidBoundary.textContent=paidAllowed ? 'Your case stays within the current supported paid route.' : 'The free check is available here, but the paid review currently supports Self Assessment late-filing notices only. We will not take payment for a route we cannot safely complete.';
   $('#results').classList.remove('hidden'); $('#progress').textContent='Step 4 of 4'; location.hash='results'; document.getElementById('results').scrollIntoView({behavior:'smooth',block:'start'}); });
-  $('#resetBtn').addEventListener('click',()=>{ $('#results').classList.add('hidden'); $('#progress').textContent='Step 1 of 4'; location.hash='checker'; document.getElementById('checker').scrollIntoView({behavior:'smooth'}); }); $('#printBtn').addEventListener('click',()=>window.print());
+  $('#resetBtn').addEventListener('click',()=>{ invalidateResults(); document.getElementById('checker').scrollIntoView({behavior:'smooth'}); }); $('#printBtn').addEventListener('click',()=>window.print());
   async function getSession() { if (!supabaseClient) return null; const {data} = await supabaseClient.auth.getSession(); return data.session; }
   async function openAuth(prefill=true) {
     $('#authModal').classList.remove('hidden');
