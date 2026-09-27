@@ -49,6 +49,10 @@ async function openCheckoutForCase(caseId,statusEl){
 }
 
 async function startPaidReview(){
+  const button=$('#startReviewBtn');
+  if(button?.dataset.busy==='1') return;
+  if(button) { button.dataset.busy='1'; button.disabled=true; }
+  try {
   const s=await session(); if(!s){showNotice('Your sign-in session is no longer active. Please sign in again.','error');return;}
   const file=$('#caseFile')?.files?.[0]; const status=$('#reviewStatus');
   if(!file){status.textContent='Choose the HMRC notice first.';return;}
@@ -79,6 +83,11 @@ async function startPaidReview(){
   await sb.from('case_events').insert({case_id:caseId,owner_id:s.user.id,event_type:'notice_uploaded',event_data:{filename:file.name,size:file.size}});
   await openCheckoutForCase(caseId,status);
   await loadCases(s);
+  } catch(e) {
+    status.textContent='Something went wrong while creating the case. Please try again.';
+  } finally {
+    if(button) { button.dataset.busy=''; button.disabled=false; }
+  }
 }
 
 
