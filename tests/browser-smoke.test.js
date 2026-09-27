@@ -27,7 +27,8 @@ const BUILD='qa-hardened-2026-09-27';
   }
   assert(loaded,'Expected QA build marker was not observed on the live site');
 
-  await assert(page.locator('h1').first().innerText().then(t=>t.includes('Received a penalty from HMRC?')));
+  const heroText=await page.locator('h1').first().innerText();
+  assert(heroText.includes('Received a penalty from HMRC?'),'hero copy is missing');
   await page.getByRole('link',{name:/Check my notice/i}).click();
   await page.locator('#noticeDate').fill('2026-09-01');
   await page.locator('#noticeDeadline').fill('2026-10-01');
