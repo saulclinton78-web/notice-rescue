@@ -154,7 +154,7 @@ if (typeof document !== 'undefined') {
  const {error:uploadError}=await supabaseClient.storage.from('case-documents').upload(path,file,{contentType:file.type||'application/octet-stream',upsert:false});
  if(uploadError){ await supabaseClient.from('cases').delete().eq('id',caseId).eq('owner_id',session.user.id); paidStatus.textContent='The document could not be securely uploaded. Please try again.'; return; }
  const {error:docError}=await supabaseClient.from('case_documents').insert({case_id:caseId,owner_id:session.user.id,storage_path:path,filename:file.name,mime_type:file.type||null,file_size:file.size,document_role:'notice',extraction_status:'pending'});
- if(docError){ paidStatus.textContent='The file uploaded, but we could not finish the case record. Please contact support.'; return; }
+ if(docError){ await supabaseClient.storage.from('case-documents').remove([path]); await supabaseClient.from('cases').delete().eq('id',caseId).eq('owner_id',session.user.id); paidStatus.textContent='The file uploaded, but we could not finish the case record. Please try again.'; return; }
  paidStatus.textContent='Opening secure checkout…';
  const {data:{session:activeSession}}=await supabaseClient.auth.getSession();
  const fnUrl=`${SUPABASE_URL}/functions/v1/create-checkout-session`;
@@ -211,7 +211,7 @@ if (typeof document !== 'undefined') {
     const session=await getSession();
     if(!session){ $('#paymentStatus').textContent='Sign in to verify the payment against your private case.'; return; }
     const caseId=params.get('case_id');
-    const {data:payment,error}=await supabaseClient.from('payments').select('status,paid_at,amount_pence').eq('case_id',caseId).maybeSingle();
+    const {data:payment,error}=await supabaseClient.from('payments').select('status,paid_at,amount_pence').eq('case_id',caseId).order('created_at',{ascending:false}).limit(1).maybeSingle();
     if(error){ $('#paymentStatus').textContent='We could not verify the payment record yet. Do not pay again; try again shortly.'; return; }
     if(payment?.status==='paid'){ $('#paymentTitle').textContent='Review payment verified'; $('#paymentStatus').textContent='Your £39 payment is recorded. Your private case is now queued for review.'; }
     else { $('#paymentTitle').textContent='Payment still verifying'; $('#paymentStatus').textContent='We have your return from checkout, but the payment record is not marked paid yet. Do not pay again; the system will reconcile the webhook.'; }
