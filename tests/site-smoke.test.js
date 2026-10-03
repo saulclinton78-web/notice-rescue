@@ -71,3 +71,12 @@ assert(app.includes("localStorage.setItem('noticeRescueAuthIntent','resume-revie
 assert(caseJs.includes('await loadCaseDetail(s,params.get(\'case_id\'))'),'case detail loading is missing');
 assert(caseJs.includes('await loadCaseDetail(s,params.get(\'case_id\'));'),'payment success refresh is missing');
 console.log('Notice Rescue static smoke checks passed.');
+
+assert(index.includes('id="governmentFinder"'),'government fines finder is missing');
+assert(index.includes('id="governmentFinderResults"'),'government fines result panel is missing');
+assert(app.includes('GOVERNMENT_FINE_ROUTES'),'government fine source catalogue is missing');
+assert(app.includes('https://www.gov.uk/submit-vat-return/late-returns-and-payment'),'VAT official source is missing');
+assert(app.includes('https://www.gov.uk/pay-paye-penalty/overview'),'PAYE official source is missing');
+assert(app.includes('https://www.gov.uk/guidance/corporation-tax-penalties'),'Corporation Tax official source is missing');
+assert(app.includes('https://www.gov.uk/government/publications/late-filing-penalties-from-companies-house/late-filing-penalties'),'Companies House accounts source is missing');
+assert(index.includes('government-fines-hub-2026-10-03'),'government fines build marker is missing');
