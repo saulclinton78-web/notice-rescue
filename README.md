@@ -1,6 +1,13 @@
 # Rescue Notice
 
-A source-led UK HMRC penalty and decision-support product.
+A source-led UK government fine, penalty and notice decision-support product.
+
+## Government fines hub
+- The homepage starts with a lightweight government-fine finder using a few business details.
+- Current source routes cover HMRC Self Assessment, VAT, PAYE and Corporation Tax penalties plus Companies House accounts and confirmation-statement obligations.
+- Each route links directly to the relevant GOV.UK guidance and distinguishes source-backed information from a customer-specific decision.
+- The finder does not connect to government accounts, determine that a penalty is owed, or submit appeals automatically.
+- The narrower HMRC document checker and paid case workflow remain available for supported notice classes.
 
 ## Production architecture
 - Static frontend deployed on Vercel.
