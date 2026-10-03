@@ -1,4 +1,4 @@
-# Notice Rescue
+# Rescue Notice
 
 A source-led UK HMRC penalty and decision-support product.
 
