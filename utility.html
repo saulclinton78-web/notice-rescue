@@ -14,7 +14,7 @@
 <section class="panel panel-paper wide">
 <form id="utilityForm">
 <div class="step"><span>1</span><div><small>Start with the bill</small><strong>What kind of utility is it?</strong></div></div>
-<div class="facts-grid">
+<fieldset class="form-section"><legend>About the bill</legend><div class="facts-grid">
 <label>Bill type<select name="utilityType" required><option value="water">Water / sewerage</option><option value="energy">Gas / electricity</option></select></label>
 <label>Where do you live?<select name="nation" required><option value="england">England</option><option value="wales">Wales</option><option value="scotland">Scotland</option><option value="northern-ireland">Northern Ireland</option></select></label>
 <label>Are you struggling to pay?<select name="paymentDifficulty" required><option value="yes">Yes</option><option value="no">No</option></select></label>
@@ -25,7 +25,8 @@
 <label>Higher water use for medical reasons?<select name="medicalWaterUse"><option value="no">No / not sure</option><option value="yes">Yes</option></select></label>
 <label>Prepayment meter for energy?<select name="prepayment"><option value="no">No / not sure</option><option value="yes">Yes</option></select></label>
 <label>Problem with supplier or bill?<select name="supplierProblem"><option value="no">No</option><option value="yes">Yes</option></select></label>
-</div>
+</div></fieldset>
+<div class="form-section form-section-secondary"><div class="form-section-title"><span class="eyebrow-small">What happens next</span><strong>We use these answers to build a route map</strong></div><p class="micro">Leave anything you are unsure about at its neutral option. An unknown answer is never treated as proof of eligibility.</p></div>
 <div class="notice notice-important"><span class="notice-mark">!</span><div><strong>We will not invent eligibility.</strong><br>Support schemes vary by supplier and, for water, by nation. The result is a route map for what to ask about and what evidence to gather.</div></div>
 <button class="primary full" type="submit">Show me the support routes <span>→</span></button>
 </form>
@@ -37,7 +38,7 @@
 <div class="story-block"><span class="eyebrow-small">Evidence to gather</span><ul id="utilityEvidence"></ul></div>
 <div class="story-block caution"><span class="eyebrow-small">Keep in mind</span><ul id="utilityWarnings"></ul></div>
 </div>
-<aside class="offer"><span class="eyebrow-small">Keep the work</span><h4>Save a private utility case</h4><p>Upload the bill and we will store it privately, extract only the fields we can read safely, and keep the route map with the case. Nothing is sent to your supplier automatically.</p><div id="utilitySavePanel" class="hidden"><label for="utilityBillFile">Your utility bill (PDF)</label><input id="utilityBillFile" type="file" accept=".pdf"><button class="secondary full" id="saveUtilityBtn" type="button">Save this bill privately →</button><p class="tiny" id="utilitySaveStatus"></p></div><p class="tiny">The document review/payment layer remains separate from the free route map.</p></aside></div>
+<aside class="offer"><span class="eyebrow-small">Keep the work</span><h4>Save a private utility case</h4><p>Upload the bill and we will store it privately, extract only the fields we can read safely, and keep the route map with the case. Nothing is sent to your supplier automatically.</p><div id="utilitySavePanel" class="hidden"><label for="utilityBillFile">Your utility bill (PDF)</label><input id="utilityBillFile" type="file" accept=".pdf"><button class="secondary full" id="saveUtilityBtn" type="button">Save this bill privately →</button><p class="tiny" id="utilitySaveStatus"></p></div><p class="tiny">The free route map stays free. If the bill passes the safe document check, your private case can continue to the £39 detailed review.</p></aside></div>
 <div class="sources"><div class="source-heading"><div><span class="eyebrow-small">The material behind the route map</span><h4>Official sources</h4></div><span>Open the original guidance ↗</span></div><div id="utilitySources"></div></div>
 </section>
 </div>
