@@ -15,10 +15,10 @@
   <div class="wrap nav">
     <a class="brand" href="#top" aria-label="Rescue Notice home">
       <span class="brand-mark" aria-hidden="true">RN</span>
-      <span class="brand-copy"><strong>Rescue Notice</strong><small>HMRC case help</small></span>
+      <span class="brand-copy"><strong>Rescue Notice</strong><small>Government fine and notice help</small></span>
     </a>
     <nav aria-label="Primary">
-      <a href="#checker">Start with the letter</a>
+      <a href="#checker">Start with the details</a>
       <a href="#how">How it works</a>
       <button class="nav-account" id="accountBtn" type="button">Sign in</button>
     </nav>
@@ -37,11 +37,11 @@
   <section class="hero">
     <div class="wrap hero-grid">
       <div class="hero-copy-block">
-        <p class="kicker">A calmer way to deal with an HMRC notice</p>
-        <h1>Received a penalty from HMRC? <em>Start with the letter.</em></h1>
-        <p class="hero-lede">Tell us what you've been sent and the date on it. We'll help you work out the deadline, what the notice is saying, and what you need before you reply.</p>
+        <p class="kicker">Government fines, without the maze</p>
+        <h1>Got a government fine or official notice? <em>Start with the details.</em></h1>
+        <p class="hero-lede">Tell us what kind of business you run and what the notice is about. We’ll put the relevant government guidance, deadlines, possible routes and evidence in one place.</p>
         <div class="hero-actions">
-          <a class="primary hero-cta" href="#checker">Check my notice <span>→</span></a>
+          <a class="primary hero-cta" href="#checker">Find my government fine <span>→</span></a>
           <a class="quiet-link" href="#how">See how we keep the risky bits in check</a>
         </div>
         <div class="quiet-trust">
@@ -76,7 +76,20 @@
     </div>
   </section>
 
-  <section class="checker" id="checker">
+  <section class="government-finder" id="finder"><div class="wrap">
+<div class="section-head"><div><p class="kicker">Government fine finder</p><h2>Give us three details. We’ll bring the relevant penalty routes together.</h2><p class="section-intro">Start broad. You do not need to know the exact legal name of the fine.</p></div><span class="progress">3 details</span></div>
+<form class="panel panel-paper wide finder-form" id="governmentFinder">
+<div class="facts-grid">
+<div><label for="businessType">What kind of business are you?</label><select id="businessType" name="businessType" required><option value="sole-trader">Sole trader / self-employed</option><option value="limited-company">Limited company</option><option value="employer">Business with employees</option><option value="other">Other / not sure</option></select></div>
+<div><label for="businessSize">Roughly what applies?</label><select id="businessSize" name="businessSize"><option value="micro">1–9 people</option><option value="small">10–49 people</option><option value="larger">50+ people</option><option value="not-sure">Not sure</option></select></div>
+<div><label for="noticeArea">What does the fine or notice seem to be about?</label><select id="noticeArea" name="noticeArea"><option value="not-sure">Not sure</option><option value="tax">Tax / HMRC</option><option value="vat">VAT</option><option value="paye">PAYE / employees</option><option value="company">Company filing / Companies House</option></select></div>
+</div>
+<div class="notice notice-important"><span class="notice-mark">!</span><div><strong>This is a guidance finder.</strong><br>It does not connect to your government account or confirm that a penalty is due. For a real notice, the document and its dates remain the source of truth.</div></div>
+<button class="primary full" type="submit">Show my relevant government fine routes <span>→</span></button>
+</form>
+<section class="panel panel-paper hidden" id="governmentFinderResults" aria-live="polite"><div class="result-head"><div><span class="status-pill">SOURCE MAP</span><h3>Relevant government penalty routes</h3><p id="governmentFinderNote"></p></div><a class="link-button" href="#finder">Change details</a></div><div class="fine-grid" id="governmentFinderCards"></div></section>
+</div></section>
+<section class="checker" id="checker">
     <div class="wrap">
       <div class="section-head">
         <div>
@@ -227,7 +240,7 @@
 
   <section class="quiet-cta utility-entry">
     <div class="wrap quiet-cta-inner">
-      <div><p class="kicker">Not an HMRC notice?</p><h2>Need help with a water or energy bill?</h2><p>We can map the support routes, evidence and questions to take to your supplier without pretending to decide eligibility for you.</p></div>
+      <div><p class="kicker">Need help with another government obligation?</p><h2>Water and energy support is still available too.</h2><p>We can map the support routes, evidence and questions to take to your supplier without pretending to decide eligibility for you.</p></div>
       <a class="primary" href="/utility.html">Check my utility bill <span>→</span></a>
     </div>
   </section>
@@ -259,8 +272,8 @@
 
 <footer>
   <div class="wrap footer-grid">
-    <div><strong>Rescue Notice</strong><span>HMRC case help for UK sole traders and small businesses.</span></div>
-    <div><span>Last rules review: 27 September 2026</span><span>Decision support — not tax or legal advice.</span></div>
+    <div><strong>Rescue Notice</strong><span>Government fine and notice support for UK businesses.</span></div>
+    <div><span>Government source review: 3 October 2026</span><span>Decision support — not tax or legal advice.</span></div>
   </div>
 </footer>
 
