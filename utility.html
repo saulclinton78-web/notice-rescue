@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="Notice Rescue utility bill support checker.">
+<title>Utility bill help — Notice Rescue</title>
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<header class="topbar"><div class="wrap nav"><a class="brand" href="/"><span class="brand-mark">NR</span><span class="brand-copy"><strong>Notice Rescue</strong><small>Bill and notice help</small></span></a><nav aria-label="Primary"><a href="/">HMRC notice check</a><a href="/case.html">My cases</a></nav></div></header>
+<main class="case-page">
+<div class="wrap">
+<div class="case-page-head"><div><p class="kicker">Utility bill support</p><h1>Can't work out what to do about a bill?</h1><p class="case-lede">Tell us what kind of bill you have and what is happening. We will map the practical support routes without pretending to know your supplier's decision.</p></div></div>
+<section class="panel panel-paper wide">
+<form id="utilityForm">
+<div class="step"><span>1</span><div><small>Start with the bill</small><strong>What kind of utility is it?</strong></div></div>
+<div class="facts-grid">
+<label>Bill type<select name="utilityType" required><option value="water">Water / sewerage</option><option value="energy">Gas / electricity</option></select></label>
+<label>Where do you live?<select name="nation" required><option value="england">England</option><option value="wales">Wales</option><option value="scotland">Scotland</option><option value="northern-ireland">Northern Ireland</option></select></label>
+<label>Are you struggling to pay?<select name="paymentDifficulty" required><option value="yes">Yes</option><option value="no">No</option></select></label>
+<label>Current arrears, if known (£)<input name="arrears" type="number" min="0" step="0.01" inputmode="decimal" placeholder="0"></label>
+<label>Metering<select name="meterType"><option value="unknown">Not sure</option><option value="metered">Metered</option><option value="unmetered">Unmetered</option></select></label>
+<label>Do you have circumstances that may require extra support?<select name="vulnerability"><option value="no">No / not sure</option><option value="yes">Yes</option></select></label>
+<label>Children in household<select name="children"><option value="0">0</option><option value="1">1</option><option value="2">2</option><option value="3">3+</option></select></label>
+<label>Higher water use for medical reasons?<select name="medicalWaterUse"><option value="no">No / not sure</option><option value="yes">Yes</option></select></label>
+<label>Prepayment meter for energy?<select name="prepayment"><option value="no">No / not sure</option><option value="yes">Yes</option></select></label>
+<label>Problem with supplier or bill?<select name="supplierProblem"><option value="no">No</option><option value="yes">Yes</option></select></label>
+</div>
+<div class="notice notice-important"><span class="notice-mark">!</span><div><strong>We will not invent eligibility.</strong><br>Support schemes vary by supplier and, for water, by nation. The result is a route map for what to ask about and what evidence to gather.</div></div>
+<button class="primary full" type="submit">Show me the support routes <span>→</span></button>
+</form>
+</section>
+<section class="panel panel-paper hidden" id="utilityResult" aria-live="polite">
+<div class="result-head"><div><span class="status-pill">ROUTE MAP</span><h3 id="utilityTitle">Your support routes</h3><p id="utilitySummary"></p></div><a class="link-button" href="/utility.html">Start again</a></div>
+<div class="result-main"><div class="result-story">
+<div class="story-block"><span class="eyebrow-small">What to do next</span><ul id="utilityActions"></ul></div>
+<div class="story-block"><span class="eyebrow-small">Evidence to gather</span><ul id="utilityEvidence"></ul></div>
+<div class="story-block caution"><span class="eyebrow-small">Keep in mind</span><ul id="utilityWarnings"></ul></div>
+</div>
+<aside class="offer"><span class="eyebrow-small">Keep the work</span><h4>Save a private utility case</h4><p>Upload the bill and we will store it privately, extract only the fields we can read safely, and keep the route map with the case. Nothing is sent to your supplier automatically.</p><div id="utilitySavePanel" class="hidden"><label for="utilityBillFile">Your utility bill (PDF)</label><input id="utilityBillFile" type="file" accept=".pdf"><button class="secondary full" id="saveUtilityBtn" type="button">Save this bill privately →</button><p class="tiny" id="utilitySaveStatus"></p></div><p class="tiny">The document review/payment layer remains separate from the free route map.</p></aside></div>
+<div class="sources"><div class="source-heading"><div><span class="eyebrow-small">The material behind the route map</span><h4>Official sources</h4></div><span>Open the original guidance ↗</span></div><div id="utilitySources"></div></div>
+</section>
+</div>
+</main>
+<footer><div class="wrap footer-grid"><div><strong>Notice Rescue</strong><span>Decision support for UK household bills.</span></div><div><span>Nothing is sent automatically.</span><span>You remain in control.</span></div></div></footer>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.117.2"></script><script src="utility.js"></script>
+</body></html>
