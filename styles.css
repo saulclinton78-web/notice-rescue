@@ -118,7 +118,7 @@ input:focus-visible,select:focus-visible,textarea:focus-visible,button:focus-vis
 .clock-chip{padding:5px 8px;border:1px solid #b8c8bc;background:var(--green-pale);color:var(--green);font-size:10px;letter-spacing:.06em;text-transform:uppercase;font-weight:900}
 .clock-chip.warn{border-color:#d8c69f;background:var(--amber-pale);color:var(--amber)}
 .clock-chip.bad{border-color:#dbb3ac;background:var(--red-pale);color:var(--red-dark)}
-.facts-grid{display:grid;grid-template-columns:1fr 1fr;gap:20px}
+.facts-grid{display:grid;grid-template-columns:1fr 1fr;gap:20px}.form-section{border:0;margin:22px 0 0;padding:0}.form-section legend{padding:0;margin:0 0 10px;font-family:var(--serif);font-size:21px;font-weight:700}.form-section-secondary{padding:15px 0;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}.form-section-title{display:flex;align-items:baseline;justify-content:space-between;gap:18px}.form-section-title strong{font-family:var(--serif);font-size:17px}.form-section-secondary .micro{margin:6px 0 0;max-width:720px}
 .notice{margin-top:24px}
 .notice-important{display:grid;grid-template-columns:30px 1fr;gap:12px;align-items:start;padding:15px;background:#f7f1e8;border-top:1px solid var(--line);border-bottom:1px solid var(--line);color:var(--ink-soft);font-size:12px}
 .notice-mark{display:grid;place-items:center;width:23px;height:23px;border:1px solid var(--red);color:var(--red);font-family:var(--serif)}
