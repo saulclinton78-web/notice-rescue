@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <meta name="description" content="Rescue Notice helps UK sole traders and small businesses understand HMRC notices, check deadlines and prepare their next response." />
   <meta name="theme-color" content="#081525" />
-  <meta name="notice-rescue-build" content="government-fines-hub-2026-10-03" />
+  <meta name="notice-rescue-build" content="interface-2026-10-03" />
   <meta name="notice-rescue-features" content="result-invalidation-v1" />
   <title>Rescue Notice — make sense of the HMRC letter</title>
   <link rel="stylesheet" href="styles.css" />
@@ -38,11 +38,11 @@
     <div class="wrap hero-grid">
       <div class="hero-copy-block">
         <p class="kicker">A private office for difficult notices and bills</p>
-        <h1>When a business problem becomes a government problem. <em>Bring us the notice.</em></h1>
-        <p class="hero-lede">A calm, private workspace for owners dealing with HMRC penalties, official notices, overdue payments and household utility bills. Start with the document. We’ll turn the uncertainty into a clear working view.</p>
+        <h1>Your notice is complicated. <em>Your next move doesn’t have to be.</em></h1>
+        <p class="hero-lede">Drop in the problem. We’ll turn the dates, evidence and official guidance into one clear next move.</p>
         <div class="hero-actions">
-          <a class="primary hero-cta" href="#finder">Find my government fine <span>→</span></a>
-          <a class="quiet-link" href="#how">See how we keep the risky bits in check</a>
+          <a class="primary hero-cta" href="#finder">Find my route <span>→</span></a>
+          <a class="quiet-link" href="#how">See how the case moves</a>
         </div>
         <div class="quiet-trust">
           <span><b>01</b> Your notice stays the starting point</span>
@@ -77,7 +77,7 @@
   </section>
 
   <section class="government-finder" id="finder"><div class="wrap">
-<div class="section-head"><div><p class="kicker">Private case desk</p><h2>Start with the problem. We’ll show you the route.</h2><p class="section-intro">Start broad. You do not need to know the exact legal name of the fine.</p></div><span class="progress">3 details</span></div>
+<div class="section-head"><div><p class="kicker">Private case desk</p><h2>Tell us what landed. We’ll map the route.</h2><p class="section-intro">Three quick signals. No government terminology required.</p></div><span class="progress">3 details</span></div>
 <form class="panel panel-paper wide finder-form" id="governmentFinder">
 <div class="facts-grid">
 <div><label for="businessType">What kind of business are you?</label><select id="businessType" name="businessType" required><option value="sole-trader">Sole trader / self-employed</option><option value="limited-company">Limited company</option><option value="employer">Business with employees</option><option value="other">Other / not sure</option></select></div>
@@ -85,7 +85,7 @@
 <div><label for="noticeArea">What does the fine or notice seem to be about?</label><select id="noticeArea" name="noticeArea"><option value="not-sure">Not sure</option><option value="tax">Tax / HMRC</option><option value="vat">VAT</option><option value="paye">PAYE / employees</option><option value="company">Company filing / Companies House</option></select></div>
 </div>
 <div class="notice notice-important"><span class="notice-mark">!</span><div><strong>This is a guidance finder.</strong><br>It does not connect to your government account or confirm that a penalty is due. For a real notice, the document and its dates remain the source of truth.</div></div>
-<button class="primary full" type="submit">Open the private case desk <span>→</span></button>
+<button class="primary full" type="submit">Show me the route <span>→</span></button>
 </form>
 <section class="panel panel-paper hidden" id="governmentFinderResults" aria-live="polite"><div class="result-head"><div><span class="status-pill">SOURCE MAP</span><h3>Relevant government penalty routes</h3><p id="governmentFinderNote"></p></div><a class="link-button" href="#finder">Change details</a></div><div class="fine-grid" id="governmentFinderCards"></div></section>
 </div></section>
@@ -94,8 +94,8 @@
       <div class="section-head">
         <div>
           <p class="kicker">Start with the letter</p>
-          <h2>A few details first. Then we'll show you what matters.</h2>
-          <p class="section-intro">You do not need to know the tax terminology. Pick the closest description and use the dates printed on your notice.</p>
+          <h2>Let’s turn the letter into a plan.</h2>
+          <p class="section-intro">Pick the closest match. Add the dates you can see. We’ll reveal only what matters next.</p>
         </div>
         <span class="progress" id="progress">Step 1 of 4</span>
       </div>
