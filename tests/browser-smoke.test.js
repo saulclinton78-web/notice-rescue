@@ -2,7 +2,7 @@ const assert=require('assert');
 const { chromium }=require('playwright');
 
 const BASE=(process.env.LIVE_SITE_URL||'https://notice-rescue.vercel.app').replace(/\/$/,'');
-const BUILD='qa-hardened-2026-09-27';
+const BUILD='government-fines-hub-2026-10-03';
 
 (async()=>{
   const browser=await chromium.launch({headless:true});
@@ -28,8 +28,8 @@ const BUILD='qa-hardened-2026-09-27';
   assert(loaded,'Expected QA build marker was not observed on the live site');
 
   const heroText=await page.locator('h1').first().innerText();
-  assert(heroText.includes('Received a penalty from HMRC?'),'hero copy is missing');
-  await page.getByRole('link',{name:/Check my notice/i}).click();
+  assert(heroText.includes('When a business problem becomes a government problem.'),'premium hero copy is missing');
+  await page.getByRole('link',{name:/Find my government fine/i}).click();
   await page.locator('#noticeDate').fill('2026-09-01');
   await page.locator('#noticeDeadline').fill('2026-10-01');
   await page.locator('#reason').selectOption('hospital');
