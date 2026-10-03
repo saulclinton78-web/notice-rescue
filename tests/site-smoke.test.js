@@ -6,16 +6,20 @@ const root=path.join(__dirname,'..');
 const read=name=>fs.readFileSync(path.join(root,name),'utf8');
 const index=read('index.html');
 const caseHtml=read('case.html');
+const utilityHtml=read('utility.html');
+const utilityJs=read('utility.js');
 const app=read('app.js');
 const caseJs=read('case.js');
 
 const ids=html=>new Set([...html.matchAll(/\bid=["']([^"']+)["']/g)].map(m=>m[1]));
 const homeIds=ids(index);
 const caseIds=ids(caseHtml);
+const utilityIds=ids(utilityHtml);
 
 const selectorRefs=(js)=>[...new Set([...js.matchAll(/\$\(['"]#([A-Za-z][\w-]*)['"]\)/g)].map(m=>m[1]))];
 
 for(const id of selectorRefs(app)) assert(homeIds.has(id),`homepage JS references missing #${id}`);
+for(const id of selectorRefs(utilityJs)) assert(utilityIds.has(id),`utility JS references missing #${id}`);
 for(const id of selectorRefs(caseJs)) assert(caseIds.has(id) || ['caseDetail','retryPaymentBtn','casePaymentStatus','reviewDraft','reviewApprovalStatus','approveReviewBtn','noticeRecoveryStatus','recoveryFile','replaceNoticeBtn'].includes(id),`case JS references missing #${id}`);
 
 for(const frontend of [app,caseJs]){
@@ -51,6 +55,16 @@ assert(index.includes('notice-rescue-build'),'homepage QA build marker is missin
 assert(index.includes('result-invalidation-v1'),'homepage result invalidation feature marker is missing');
 assert(caseHtml.includes('notice-rescue-build'),'case-page QA build marker is missing');
 assert(caseHtml.includes('accept=".pdf"'),'case upload should accept PDF only');
+assert(utilityHtml.includes('id="utilityForm"'),'utility form is missing');
+assert(utilityHtml.includes('id="utilityResult"'),'utility result panel is missing');
+assert(utilityHtml.includes('accept=".pdf"'),'utility upload should accept PDF only');
+assert(utilityJs.includes("functions.invoke('create-case'"),'utility save path is not using trusted case creation');
+assert(utilityJs.includes("functions.invoke('extract-utility-bill'"),'utility save path is missing bill extraction');
+assert(caseJs.includes("functions.invoke('generate-utility-review'"),'case page is missing utility review generation');
+assert(caseJs.includes("functions.invoke('approve-utility-review'"),'case page is missing utility approval flow');
+assert(index.includes('brand-mark" aria-hidden="true">RN'),'homepage Rescue Notice mark is inconsistent');
+assert(caseHtml.includes('brand-mark" aria-hidden="true">RN'),'case-page Rescue Notice mark is inconsistent');
+assert(utilityHtml.includes('brand-mark" aria-hidden="true">RN'),'utility-page Rescue Notice mark is inconsistent');
 assert(index.includes('accept=".pdf"'),'homepage upload should accept PDF only');
 assert(app.includes("location.href='/case.html?resume=review'"),'post-auth review continuation is missing');
 assert(app.includes("localStorage.setItem('noticeRescueAuthIntent','resume-review')"),'auth intent is not persistent');
