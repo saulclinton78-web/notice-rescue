@@ -332,4 +332,4 @@ function renderGovernmentFineFinder(){
   results.classList.remove('hidden'); results.scrollIntoView({behavior:'smooth',block:'start'});
  });
 }
-renderGovernmentFineFinder();
+if(typeof document!=='undefined') renderGovernmentFineFinder();
