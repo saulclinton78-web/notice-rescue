@@ -214,12 +214,20 @@ async function loadUtilityCaseDetail(s, caseRow, docs, events, host){
   let reviewPack=null;
   let approvalRow=null;
   if(paid){
-    const generated=await sb.functions.invoke('generate-utility-review',{body:{case_id:caseRow.id}});
-    reviewPack=generated.data?.output?.content||null;
-    const approval=await sb.from('case_outputs').select('approval_status,approved_at')
+    const existing=await sb.from('case_outputs').select('status,content,approval_status,approved_at')
       .eq('case_id',caseRow.id).eq('output_type','utility-review')
       .order('version',{ascending:false}).limit(1).maybeSingle();
-    approvalRow=approval.data||null;
+    if(existing.data?.content){
+      reviewPack=existing.data.content;
+      approvalRow=existing.data;
+    }else{
+      const generated=await sb.functions.invoke('generate-utility-review',{body:{case_id:caseRow.id}});
+      reviewPack=generated.data?.output?.content||null;
+      const approval=await sb.from('case_outputs').select('approval_status,approved_at')
+        .eq('case_id',caseRow.id).eq('output_type','utility-review')
+        .order('version',{ascending:false}).limit(1).maybeSingle();
+      approvalRow=approval.data||null;
+    }
   }
   const approved=approvalRow?.approval_status==='approved';
   const actions=Array.isArray(assessment.actions)?assessment.actions:[];
