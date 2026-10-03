@@ -226,7 +226,7 @@ if (typeof document !== 'undefined') {
     if(session && showMessage){
       $('#authBanner').classList.remove('hidden');
       $('#authBannerTitle').textContent='You are signed in.';
-      $('#authBannerText').textContent='Your private Notice Rescue case area is ready.';
+      $('#authBannerText').textContent='Your private Rescue Notice case area is ready.';
     } else if(!session && showMessage){
       $('#authBanner').classList.remove('hidden');
       $('#authBannerTitle').textContent='Sign-in did not complete.';
