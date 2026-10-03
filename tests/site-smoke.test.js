@@ -49,7 +49,7 @@ assert(!caseJs.includes('const extractionMessage=\n    extractionMeta?.reason ||
 const extractionMetaPos=caseJs.indexOf("const extractionMeta=");
 const extractionMessagePos=caseJs.indexOf("const extractionMessage=");
 assert(extractionMetaPos>=0 && extractionMessagePos>=0 && extractionMetaPos<extractionMessagePos,'case page references extraction metadata before initialization');
-assert(index.includes('Last rules review: 27 September 2026'),'rules review date is stale');
+assert(index.includes('Government source review: 3 October 2026'),'government source review date is stale');
 assert(index.includes('Decision support — not tax or legal advice.'),'required product boundary is missing');
 assert(index.includes('notice-rescue-build'),'homepage QA build marker is missing');
 assert(index.includes('result-invalidation-v1'),'homepage result invalidation feature marker is missing');
