@@ -26,6 +26,7 @@ const BUILD='government-fines-hub-2026-10-03';
     await page.waitForTimeout(5000);
   }
   assert(loaded,'Expected QA build marker was not observed on the live site');
+  assert.strictEqual(errors.length,0,'Browser errors during initial load:\n'+errors.join('\n'));
 
   const heroText=await page.locator('h1').first().innerText();
   assert(heroText.includes('When a business problem becomes a government problem.'),'premium hero copy is missing');
