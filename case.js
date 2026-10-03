@@ -184,6 +184,82 @@ async function replaceNoticeForCase(caseId){
   }
 }
 
+
+async function approveUtilityReview(caseId){
+  const draftEl=$('#utilityReviewDraft');
+  const button=$('#approveUtilityReviewBtn');
+  const status=$('#utilityReviewApprovalStatus');
+  const draft=(draftEl?.value||'').trim();
+  if(draft.length<40){if(status)status.textContent='The draft needs a little more detail before it can be approved.';return;}
+  if(button)button.disabled=true;
+  if(status)status.textContent='Saving your approval…';
+  const result=await sb.functions.invoke('approve-utility-review',{body:{case_id:caseId,draft}});
+  if(result.error||result.data?.status!=='approved'){
+    if(status)status.textContent='We could not record the approval yet. Nothing has been sent to your supplier.';
+    if(button)button.disabled=false;
+    return;
+  }
+  if(status)status.textContent='Approved and saved. Nothing has been sent to your supplier automatically.';
+  await loadCaseDetail(await session(),caseId);
+}
+
+async function loadUtilityCaseDetail(s, caseRow, docs, events, host){
+  const utilityDoc=docs?.find(d=>d.document_role==='utility-bill');
+  const meta=utilityDoc?.metadata&&typeof utilityDoc.metadata==='object'?utilityDoc.metadata:{};
+  const extractionStatus=utilityDoc?.extraction_status||'pending';
+  const assessment=caseRow.assessment&&typeof caseRow.assessment==='object'?caseRow.assessment:{};
+  const isWater=caseRow.notice_class==='utility-water';
+  const paidResult=await sb.from('payments').select('status,paid_at').eq('case_id',caseRow.id).order('created_at',{ascending:false}).limit(1).maybeSingle();
+  const paid=paidResult.data?.status==='paid';
+  let reviewPack=null;
+  let approvalRow=null;
+  if(paid){
+    const generated=await sb.functions.invoke('generate-utility-review',{body:{case_id:caseRow.id}});
+    reviewPack=generated.data?.output?.content||null;
+    const approval=await sb.from('case_outputs').select('approval_status,approved_at')
+      .eq('case_id',caseRow.id).eq('output_type','utility-review')
+      .order('version',{ascending:false}).limit(1).maybeSingle();
+    approvalRow=approval.data||null;
+  }
+  const approved=approvalRow?.approval_status==='approved';
+  const actions=Array.isArray(assessment.actions)?assessment.actions:[];
+  const evidence=Array.isArray(assessment.evidence)?assessment.evidence:[];
+  const warnings=Array.isArray(assessment.warnings)?assessment.warnings:[];
+  const sources=Array.isArray(assessment.sources)?assessment.sources:[];
+  const eventLabel={case_created:'Case opened',document_uploaded:'Bill received',document_extracted:'Bill checked',review_pack_ready:'Review ready',review_pack_approved:'Review approved'};
+  const eventHtml=(events||[]).map(ev=>'<li><strong>'+esc(eventLabel[ev.event_type]||ev.event_type.replace(/_/g,' '))+'</strong><span>'+new Date(ev.created_at).toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'})+'</span></li>').join('');
+  const sourceHtml=sources.map(x=>'<a class="quiet-link" target="_blank" rel="noopener noreferrer" href="'+esc(x.url||'#')+'">'+esc(x.label||x.source_key||'Official source')+' →</a>').join('');
+  const actionHtml=actions.map(x=>'<li>'+esc(x)+'</li>').join('');
+  const evidenceHtml=evidence.map(x=>'<li>'+esc(x)+'</li>').join('');
+  const warningHtml=warnings.map(x=>'<li>'+esc(x)+'</li>').join('');
+  const reviewHtml=reviewPack?.status==='ready'
+    ? '<section class="review-pack"><div class="review-pack-head"><div><span class="eyebrow-small">Paid utility review</span><h3>'+esc(reviewPack.title||'Utility Bill Review')+'</h3><p>'+esc(reviewPack.summary||'')+'</p></div><span class="case-status '+(approved?'green':'amber')+'">'+(approved?'APPROVED':'READY TO REVIEW')+'</span></div><div class="review-pack-grid"><div><span class="eyebrow-small">Bill snapshot</span><strong>'+esc(reviewPack.bill_snapshot?.amount_candidate||'Not safely extracted')+'</strong><p class="tiny">Provider: '+esc(reviewPack.bill_snapshot?.provider_candidate||'Not safely identified')+'</p><p class="tiny">Nation: '+esc(reviewPack.bill_snapshot?.nation||'Not supplied')+'</p></div><div><span class="eyebrow-small">Actions</span><ul>'+((reviewPack.actions||[]).map(x=>'<li>'+esc(x)+'</li>').join('')||'<li>No additional actions recorded.</li>')+'</ul></div><div><span class="eyebrow-small">Warnings</span><ul>'+((reviewPack.warnings||[]).map(x=>'<li>'+esc(x)+'</li>').join('')||'<li>None recorded.</li>')+'</ul></div></div><div class="draft-block"><span class="eyebrow-small">Supplier message draft</span>'+(approved?'<p class="tiny"><strong>Approved.</strong> This version is saved privately. Nothing is sent automatically.</p><pre>'+esc(reviewPack.draft||'')+'</pre>':'<textarea id="utilityReviewDraft" rows="14">'+esc(reviewPack.draft||'')+'</textarea><button class="primary full" id="approveUtilityReviewBtn" type="button">Approve this supplier message <span>→</span></button><p class="tiny" id="utilityReviewApprovalStatus"><strong>Approval required.</strong> Nothing is sent automatically.</p>')+'</div></section>'
+    : paid ? '<section class="notice-recovery"><div><span class="eyebrow-small">Paid review</span><h4>Review is being prepared</h4><p class="tiny">We have the paid case and bill. Refresh shortly if the review pack has not appeared yet.</p></div></section>' : '';
+  const detail=[
+    '<section id="caseDetail" class="resume-panel">',
+    '<div>',
+    '<p class="eyebrow-small">Utility case · '+(isWater?'Water':'Energy')+'</p>',
+    '<h2>'+esc(caseRow.notice_title||'Utility bill support review')+'</h2>',
+    '<p>'+esc(assessment.summary||'Your private utility route map is saved here.')+'</p>',
+    '<div class="case-timeline"><span class="case-step done"><b>Route mapped</b></span><span class="case-step '+(utilityDoc?'done':'active')+'"><b>Bill '+(utilityDoc?'checked':'needed')+'</b></span><span class="case-step '+(paid?'done':'')+'"><b>Paid review</b></span><span class="case-step '+(approved?'done':'')+'"><b>Approved</b></span></div>',
+    '<div class="next-action"><span class="eyebrow-small">Next expected step</span><strong>'+esc(paid?(approved?'Take the approved supplier message and keep the confirmation.':'Check the draft, edit it if needed, then approve it before sending.'):utilityDoc?'Open the secure £39 review when you want the detailed bill review.':'The bill still needs to pass the private document check.')+'</strong></div>',
+    '<div class="extracted-fields"><span class="eyebrow-small">Bill check</span><div><span><b>Provider</b>'+esc(meta.provider_candidate||'Not safely identified')+'</span><span><b>Amount</b>'+esc(meta.amount_candidate||'Not safely extracted')+'</span><span><b>File</b>'+esc(utilityDoc?.filename||'—')+'</span><span><b>Status</b>'+esc(extractionStatus)+'</span></div><p class="tiny">Extracted fields are a first-pass check, not a substitute for the original bill.</p></div>',
+    '<div class="dossier-grid"><div><span class="eyebrow-small">What to do next</span><ul>'+actionHtml+'</ul></div><div><span class="eyebrow-small">Evidence to gather</span><ul>'+evidenceHtml+'</ul></div><div><span class="eyebrow-small">Keep in mind</span><ul>'+warningHtml+'</ul></div></div>',
+    sourceHtml?'<div class="case-sources"><span class="eyebrow-small">Official source trail</span><div>'+sourceHtml+'</div></div>':'',
+    reviewHtml,
+    eventHtml?'<div class="case-events"><span class="eyebrow-small">Case history</span><ol>'+eventHtml+'</ol></div>':'',
+    '</div>',
+    '<div class="resume-action"><p class="eyebrow-small">Utility review</p><h3>£39</h3><p class="tiny">'+(paid?'Payment recorded. Do not pay again.':'No payment has been taken yet. The route map is free.')+'</p>',
+    (!paid&&utilityDoc&&extractionStatus==='complete')?'<button class="secondary full" id="utilityPayBtn" type="button">Start the £39 utility review <span>→</span></button>':'',
+    '<a class="secondary full" href="/case.html">Back to all cases</a><p class="tiny" id="utilityPaymentStatus"></p></div>',
+    '</section>'
+  ].join('');
+  host.insertAdjacentHTML('beforebegin',detail);
+  $('#utilityPayBtn')?.addEventListener('click',()=>openCheckoutForCase(caseRow.id,$('#utilityPaymentStatus')));
+  $('#approveUtilityReviewBtn')?.addEventListener('click',()=>approveUtilityReview(caseRow.id));
+}
+
+
 async function loadCaseDetail(s, caseId){
   if(!caseId) return;
   const host=$('#casesList');
@@ -198,6 +274,10 @@ async function loadCaseDetail(s, caseId){
   }
   const {data:docs}=await sb.from('case_documents').select('filename,storage_path,document_role,extraction_status,metadata,created_at').eq('case_id',caseId).order('created_at',{ascending:false});
   const {data:events}=await sb.from('case_events').select('event_type,event_data,created_at').eq('case_id',caseId).order('created_at',{ascending:true});
+  if(['utility-water','utility-energy'].includes(caseRow.notice_class)){
+    await loadUtilityCaseDetail(s,caseRow,docs||[],events||[],host);
+    return;
+  }
   let documentLink='';
   const noticeDoc=docs?.find(d=>d.document_role==='notice');
   if(noticeDoc){
