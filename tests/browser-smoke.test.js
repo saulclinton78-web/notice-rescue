@@ -2,7 +2,7 @@ const assert=require('assert');
 const { chromium }=require('playwright');
 
 const BASE=(process.env.LIVE_SITE_URL||'https://notice-rescue.vercel.app').replace(/\/$/,'');
-const BUILD='government-fines-hub-2026-10-03';
+const BUILD='interface-2026-10-03';
 
 (async()=>{
   const browser=await chromium.launch({headless:true});
@@ -29,7 +29,7 @@ const BUILD='government-fines-hub-2026-10-03';
   assert.strictEqual(errors.length,0,'Browser errors during initial load:\n'+errors.join('\n'));
 
   const heroText=await page.locator('h1').first().innerText();
-  assert(heroText.includes('When a business problem becomes a government problem.'),'premium hero copy is missing');
+  assert(heroText.includes('Your notice is complicated.'),'2026 hero copy is missing');
   await page.getByRole('link',{name:/Start with the details/i}).click();
   await page.locator('#noticeDate').fill('2026-09-01');
   await page.locator('#noticeDeadline').fill('2026-10-01');
