@@ -87,7 +87,7 @@ if (typeof document !== 'undefined') {
       location.hash='checker';
     }
   }
-  $('.option').forEach(btn => btn.addEventListener('click', () => { $('.option').forEach(b=>b.classList.remove('active')); btn.classList.add('active'); STATE.notice=btn.dataset.notice; invalidateResults(); renderClock(); }));
+  $$('.option').forEach(btn => btn.addEventListener('click', () => { $$('.option').forEach(b=>b.classList.remove('active')); btn.classList.add('active'); STATE.notice=btn.dataset.notice; invalidateResults(); renderClock(); }));
   $('#noticeDate').addEventListener('change', ()=>{invalidateResults();renderClock();});
   $('#noticeDeadline').addEventListener('change', invalidateResults);
   $('#reason').addEventListener('change', invalidateResults);
