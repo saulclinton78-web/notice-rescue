@@ -20,7 +20,7 @@ const selectorRefs=(js)=>[...new Set([...js.matchAll(/\$\(['"]#([A-Za-z][\w-]*)[
 
 for(const id of selectorRefs(app)) assert(homeIds.has(id),`homepage JS references missing #${id}`);
 for(const id of selectorRefs(utilityJs)) assert(utilityIds.has(id),`utility JS references missing #${id}`);
-for(const id of selectorRefs(caseJs)) assert(caseIds.has(id) || ['caseDetail','retryPaymentBtn','casePaymentStatus','reviewDraft','reviewApprovalStatus','approveReviewBtn','noticeRecoveryStatus','recoveryFile','replaceNoticeBtn'].includes(id),`case JS references missing #${id}`);
+for(const id of selectorRefs(caseJs)) assert(caseIds.has(id) || ['caseDetail','retryPaymentBtn','casePaymentStatus','reviewDraft','utilityReviewDraft','approveUtilityReviewBtn','utilityReviewApprovalStatus','utilityPayBtn','utilityPaymentStatus','reviewApprovalStatus','approveReviewBtn','noticeRecoveryStatus','recoveryFile','replaceNoticeBtn'].includes(id),`case JS references missing #${id}`);
 
 for(const frontend of [app,caseJs]){
   assert(!frontend.includes('sessionStorage'),'legacy sessionStorage flow remains');
@@ -49,7 +49,7 @@ assert(!caseJs.includes('const extractionMessage=\n    extractionMeta?.reason ||
 const extractionMetaPos=caseJs.indexOf("const extractionMeta=");
 const extractionMessagePos=caseJs.indexOf("const extractionMessage=");
 assert(extractionMetaPos>=0 && extractionMessagePos>=0 && extractionMetaPos<extractionMessagePos,'case page references extraction metadata before initialization');
-assert(index.includes('Last rules review: 27 September 2026'),'rules review date is stale');
+assert(index.includes('Government source review: 3 October 2026'),'government source review date is stale');
 assert(index.includes('Decision support — not tax or legal advice.'),'required product boundary is missing');
 assert(index.includes('notice-rescue-build'),'homepage QA build marker is missing');
 assert(index.includes('result-invalidation-v1'),'homepage result invalidation feature marker is missing');
@@ -71,3 +71,12 @@ assert(app.includes("localStorage.setItem('noticeRescueAuthIntent','resume-revie
 assert(caseJs.includes('await loadCaseDetail(s,params.get(\'case_id\'))'),'case detail loading is missing');
 assert(caseJs.includes('await loadCaseDetail(s,params.get(\'case_id\'));'),'payment success refresh is missing');
 console.log('Notice Rescue static smoke checks passed.');
+
+assert(index.includes('id="governmentFinder"'),'government fines finder is missing');
+assert(index.includes('id="governmentFinderResults"'),'government fines result panel is missing');
+assert(app.includes('GOVERNMENT_FINE_ROUTES'),'government fine source catalogue is missing');
+assert(app.includes('https://www.gov.uk/submit-vat-return/late-returns-and-payment'),'VAT official source is missing');
+assert(app.includes('https://www.gov.uk/pay-paye-penalty/overview'),'PAYE official source is missing');
+assert(app.includes('https://www.gov.uk/guidance/corporation-tax-penalties'),'Corporation Tax official source is missing');
+assert(app.includes('https://www.gov.uk/government/publications/late-filing-penalties-from-companies-house/late-filing-penalties'),'Companies House accounts source is missing');
+assert(index.includes('government-fines-hub-2026-10-03'),'government fines build marker is missing');
