@@ -1,7 +1,15 @@
 const SUPABASE_URL = 'https://gdxavpuhaevplwanutfo.supabase.co';
 const SUPABASE_PUBLISHABLE_KEY = 'sb_publishable_P_5JOkz_7eA9WV9-UY_Gow_JzX4WftM';
 const PRODUCTION_APP_URL = 'https://notice-rescue.vercel.app';
-const supabaseClient = (typeof window !== 'undefined' && window.supabase) ? window.supabase.createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY) : null;
+let supabaseClient = null;
+try {
+  if (typeof window !== 'undefined' && window.supabase?.createClient) {
+    supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY);
+  }
+} catch (error) {
+  // A broken/blocked auth SDK must not take down the free browser tools.
+  console.warn('Rescue Notice account service could not initialise:', error);
+}
 const STATE = { notice: 'sa-late-filing' };
 const SOURCES = {
   appeal: {key:'GOV-TAX-PENALTY-001', label:'HMRC — disagree with a penalty', url:'https://www.gov.uk/tax-appeals/penalty', checked:'2026-09-27'},
