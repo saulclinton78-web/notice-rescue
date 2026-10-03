@@ -305,3 +305,31 @@ if (typeof document !== 'undefined') {
   verifyPaymentReturn();
 }
 if (typeof module !== 'undefined') module.exports = {deadlineFor,calculateResult,parseDate,addDays,diffDays};
+const GOVERNMENT_FINE_ROUTES=[
+{id:'sa',authority:'HMRC',name:'Self Assessment penalties',audience:'Sole traders and others with Self Assessment obligations',about:'Late filing or late payment can trigger penalties and interest.',help:['Explain the penalty and key dates','Map evidence for a reasonable-excuse route','Keep the official appeal guidance beside the case'],url:'https://www.gov.uk/self-assessment-tax-returns/penalties'},
+{id:'vat',authority:'HMRC',name:'VAT penalties',audience:'VAT-registered businesses',about:'Late VAT returns use penalty points under the current regime, while late payment has separate time-based penalties.',help:['Explain penalty points','Check payment timing','Prepare the records to discuss with HMRC'],url:'https://www.gov.uk/submit-vat-return/late-returns-and-payment'},
+{id:'paye',authority:'HMRC',name:'PAYE late filing or payment penalties',audience:'Employers running PAYE',about:'HMRC can issue late filing or payment penalties; the official service gives 30 days from the notice date to pay or appeal.',help:['Explain the notice','Put the response deadline in one place','Prepare the facts for payment or appeal'],url:'https://www.gov.uk/pay-paye-penalty/overview'},
+{id:'ct',authority:'HMRC',name:'Corporation Tax penalties',audience:'Limited companies and organisations',about:'Penalties can arise from late filing, inaccuracies, failure to notify and other Corporation Tax requirements.',help:['Identify the relevant penalty family','Map filing, payment and disclosure dates','Prepare evidence before an appeal or correction'],url:'https://www.gov.uk/guidance/corporation-tax-penalties'},
+{id:'ch-accounts',authority:'Companies House',name:'Late accounts filing penalties',audience:'UK registered companies and LLPs',about:'Late filing penalties apply automatically when accounts are received late; the amount depends on how late they arrive and the company type.',help:['Explain the penalty band','Check the filing timeline','Prepare facts for an exceptional-circumstances appeal'],url:'https://www.gov.uk/government/publications/late-filing-penalties-from-companies-house/late-filing-penalties'},
+{id:'ch-confirmation',authority:'Companies House',name:'Confirmation statement penalties',audience:'UK registered companies',about:'Companies must file a confirmation statement at least once a year; Companies House may issue a financial penalty for failing to do so.',help:['Explain the filing obligation','Point to the official filing route','Keep the notice and next action together'],url:'https://www.gov.uk/guidance/filing-your-companys-confirmation-statement'}
+];
+function renderGovernmentFineFinder(){
+ const form=document.querySelector('#governmentFinder'); if(!form) return;
+ const results=document.querySelector('#governmentFinderResults'),cards=document.querySelector('#governmentFinderCards'),note=document.querySelector('#governmentFinderNote');
+ form.addEventListener('submit',e=>{
+  e.preventDefault(); const type=form.businessType.value, area=form.noticeArea.value;
+  let items=GOVERNMENT_FINE_ROUTES.filter(x=>{
+   if(type==='sole-trader'&&x.id.startsWith('ch-')) return false;
+   if(type==='limited-company'&&x.id==='sa') return false;
+   if(area==='vat'&&x.id!=='vat') return false;
+   if(area==='paye'&&x.id!=='paye') return false;
+   if(area==='company'&&!x.id.startsWith('ch-')) return false;
+   if(area==='tax'&&!x.id.startsWith('hmrc')&&x.id!=='sa'&&x.id!=='ct') return false;
+   return true;
+  });
+  cards.innerHTML=items.map(x=>'<article class="fine-card"><div class="fine-card-top"><span class="authority-chip">'+x.authority+'</span><span class="source-date">Official source</span></div><h3>'+x.name+'</h3><p class="fine-audience">'+x.audience+'</p><p>'+x.about+'</p><div class="fine-help"><strong>How Rescue Notice can help</strong><ul>'+x.help.map(h=>'<li>'+h+'</li>').join('')+'</ul></div><div class="fine-card-actions"><a class="secondary" href="'+x.url+'" target="_blank" rel="noopener noreferrer">Open official guidance ↗</a></div></article>').join('');
+  note.textContent=items.length+' official penalty route'+(items.length===1?'':'s')+' matched from your details. A match is a starting point, not a finding that you owe a penalty.';
+  results.classList.remove('hidden'); results.scrollIntoView({behavior:'smooth',block:'start'});
+ });
+}
+renderGovernmentFineFinder();
