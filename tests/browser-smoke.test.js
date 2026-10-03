@@ -29,7 +29,7 @@ const BUILD='government-fines-hub-2026-10-03';
 
   const heroText=await page.locator('h1').first().innerText();
   assert(heroText.includes('When a business problem becomes a government problem.'),'premium hero copy is missing');
-  await page.getByRole('link',{name:/Find my government fine/i}).click();
+  await page.getByRole('link',{name:/Start with the details/i}).click();
   await page.locator('#noticeDate').fill('2026-09-01');
   await page.locator('#noticeDeadline').fill('2026-10-01');
   await page.locator('#reason').selectOption('hospital');
