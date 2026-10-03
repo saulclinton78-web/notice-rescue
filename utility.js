@@ -79,5 +79,56 @@ if(typeof document !== 'undefined'){
     result.classList.remove('hidden');
     result.scrollIntoView({behavior:'smooth',block:'start'});
     localStorage.setItem('noticeRescuePendingUtility',JSON.stringify({...input,assessment:r}));
+    const save=document.querySelector('#saveUtilityBtn');
+    if(save){save.classList.remove('hidden');save.textContent='Save this bill privately →';}
   });
+}
+
+async function saveUtilityCase(){
+  const pending=JSON.parse(localStorage.getItem('noticeRescuePendingUtility')||'null');
+  const status=document.querySelector('#utilitySaveStatus');
+  const file=document.querySelector('#utilityBillFile')?.files?.[0];
+  if(!pending||!file){if(status)status.textContent='Choose the utility bill PDF first.';return;}
+  if((file.type&&file.type!=='application/pdf')&&!/\\.pdf$/i.test(file.name)){if(status)status.textContent='Please use a PDF bill.';return;}
+  if(file.size>12*1024*1024){if(status)status.textContent='Please use a PDF under 12MB.';return;}
+  const client=window.supabase?.createClient('https://gdxavpuhaevplwanutfo.supabase.co','sb_publishable_P_5JOkz_7eA9WV9-UY_Gow_JzX4WftM');
+  if(!client){if(status)status.textContent='Account service is unavailable.';return;}
+  const {data:{session}}=await client.auth.getSession();
+  if(!session){
+    localStorage.setItem('noticeRescueUtilityNeedsAuth','1');
+    const email=prompt('Enter your email address to receive a secure sign-in link:');
+    if(!email)return;
+    if(status)status.textContent='Sending your secure sign-in link…';
+    const {error}=await client.auth.signInWithOtp({email:email.trim(),options:{emailRedirectTo:location.origin+'/utility.html?resume=utility',shouldCreateUser:true}});
+    if(error){if(status)status.textContent=error.message;return;}
+    if(status)status.textContent='Link sent. Open the newest email in this browser, then return here.';
+    return;
+  }
+  const save=document.querySelector('#saveUtilityBtn'); if(save)save.disabled=true;
+  if(status)status.textContent='Creating your private case…';
+  const {data:createData,error:createError}=await client.functions.invoke('create-case',{body:{
+    notice:pending.utilityType==='water'?'utility-water':'utility-energy',
+    noticeDate:null,noticeDeadline:null,today:new Date().toISOString().slice(0,10),
+    reason:null,filedDate:null,assessment:pending.assessment,
+    utilityType:pending.utilityType,nation:pending.nation
+  }});
+  if(createError||!createData?.case_id){if(status)status.textContent='We could not save the case yet. Please try again.';if(save)save.disabled=false;return;}
+  const caseId=createData.case_id;
+  const safe=file.name.replace(/[^a-zA-Z0-9._-]/g,'_');
+  const path=session.user.id+'/'+caseId+'/'+Date.now()+'-'+safe;
+  const {error:up}=await client.storage.from('case-documents').upload(path,file,{contentType:'application/pdf',upsert:false});
+  if(up){if(status)status.textContent='The case was created, but the bill upload failed. You can retry from My cases.';if(save)save.disabled=false;return;}
+  const {error:doc}=await client.from('case_documents').insert({case_id:caseId,owner_id:session.user.id,storage_path:path,filename:file.name,mime_type:'application/pdf',file_size:file.size,document_role:'utility-bill',extraction_status:'pending'});
+  if(doc){await client.storage.from('case-documents').remove([path]);if(status)status.textContent='The case was created, but the bill record could not be saved.';if(save)save.disabled=false;return;}
+  if(status)status.textContent='Checking the bill PDF…';
+  const extraction=await client.functions.invoke('extract-utility-bill',{body:{case_id:caseId}});
+  if(extraction.error||extraction.data?.status!=='complete'){if(status)status.textContent=(extraction.data?.reason||'We stopped because the bill could not be safely read.')+' No payment has been taken.';if(save)save.disabled=false;return;}
+  location.href='/case.html?case_id='+encodeURIComponent(caseId);
+}
+if(typeof document!=='undefined'){
+  document.querySelector('#saveUtilityBtn')?.addEventListener('click',saveUtilityCase);
+  const pending=localStorage.getItem('noticeRescuePendingUtility');
+  if(new URLSearchParams(location.search).get('resume')==='utility'&&pending){
+    document.querySelector('#utilitySavePanel')?.classList.remove('hidden');
+  }
 }
