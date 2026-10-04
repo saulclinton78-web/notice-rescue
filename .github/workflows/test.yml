@@ -36,6 +36,7 @@ jobs:
       - name: Live Auth redirect configuration
         run: node tests/auth-config.test.js
       - name: Live deployment HTTP smoke
+        if: github.event_name == 'push'
         run: node tests/live-http.test.js
 
   browser:
