@@ -341,3 +341,75 @@ function renderGovernmentFineFinder(){
  });
 }
 if(typeof document!=='undefined') renderGovernmentFineFinder();
+
+/* Motion system: progressive enhancement only. It never owns navigation or form state. */
+if(typeof document!=='undefined'){
+  (() => {
+    const root=document.documentElement;
+    const progress=document.createElement('div');
+    progress.className='motion-progress';
+    progress.setAttribute('aria-hidden','true');
+    document.body.prepend(progress);
+
+    let ticking=false;
+    const paintScroll=()=>{
+      ticking=false;
+      const max=Math.max(1,document.documentElement.scrollHeight-window.innerHeight);
+      progress.style.transform='scaleX('+Math.min(1,Math.max(0,window.scrollY/max))+')';
+    };
+    window.addEventListener('scroll',()=>{if(!ticking){ticking=true;requestAnimationFrame(paintScroll)}},{passive:true});
+    window.addEventListener('resize',paintScroll,{passive:true});
+    paintScroll();
+
+    const revealables=[...document.querySelectorAll('.principles-grid>div,.government-finder .panel,.checker .panel,.how-grid>div,.quiet-cta-inner,.trust-statement,.utility-entry .quiet-cta-inner,.case-page-head,.case-list .case-card,.resume-panel,.review-pack,.case-sources,.case-events')];
+    revealables.forEach((el,i)=>{
+      if(el.classList.contains('motion-reveal')) return;
+      el.classList.add('motion-reveal');
+      el.style.setProperty('--reveal-delay',Math.min(i%4,3)*70+'ms');
+    });
+    if('IntersectionObserver' in window){
+      const observer=new IntersectionObserver(entries=>{
+        entries.forEach(entry=>{if(entry.isIntersecting){entry.target.classList.add('is-visible');observer.unobserve(entry.target);}});
+      },{rootMargin:'0px 0px -10% 0px',threshold:.08});
+      revealables.forEach(el=>observer.observe(el));
+    }else{
+      revealables.forEach(el=>el.classList.add('is-visible'));
+    }
+
+    // Desktop-only pointer parallax. It is deliberately tiny: depth, not distraction.
+    const finePointer=matchMedia('(hover:hover) and (pointer:fine)');
+    if(finePointer.matches){
+      let px=50,py=20,raf=0;
+      window.addEventListener('pointermove',e=>{
+        px=(e.clientX/window.innerWidth)*100; py=(e.clientY/window.innerHeight)*100;
+        root.style.setProperty('--pointer-x',px+'%');
+        root.style.setProperty('--pointer-y',py+'%');
+        if(raf)return;
+        raf=requestAnimationFrame(()=>{
+          raf=0;
+          const scene=document.querySelector('.workspace-preview');
+          if(scene){
+            const dx=(e.clientX/window.innerWidth-.5)*2;
+            const dy=(e.clientY/window.innerHeight-.5)*2;
+            scene.style.transform='rotateY('+(-5-dx*2.5)+'deg) rotateX('+(2-dy*1.6)+'deg) translate3d(0,'+(-dy*4)+'px,0)';
+          }
+        });
+      },{passive:true});
+      document.addEventListener('mouseleave',()=>{
+        root.style.setProperty('--pointer-x','50%');root.style.setProperty('--pointer-y','20%');
+      });
+    }
+
+    // Magnetic treatment is opt-in by class; preserve native keyboard semantics.
+    document.addEventListener('pointermove',e=>{
+      const target=e.target.closest?.('.hero-cta,.quiet-cta .primary');
+      if(!target || !finePointer.matches) return;
+      const r=target.getBoundingClientRect(),x=e.clientX-r.left-r.width/2,y=e.clientY-r.top-r.height/2;
+      target.style.transform='translate3d('+Math.max(-7,Math.min(7,x*.08))+'px,'+Math.max(-5,Math.min(5,y*.10))+'px,0)';
+    },{passive:true});
+    document.addEventListener('pointerout',e=>{
+      const target=e.target.closest?.('.hero-cta,.quiet-cta .primary');
+      if(target && !target.contains(e.relatedTarget)) target.style.transform='';
+    },{passive:true});
+  })();
+}
