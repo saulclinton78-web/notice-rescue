@@ -81,4 +81,4 @@ assert(app.includes('https://www.gov.uk/submit-vat-return/late-returns-and-payme
 assert(app.includes('https://www.gov.uk/pay-paye-penalty/overview'),'PAYE official source is missing');
 assert(app.includes('https://www.gov.uk/guidance/corporation-tax-penalties'),'Corporation Tax official source is missing');
 assert(app.includes('https://www.gov.uk/government/publications/late-filing-penalties-from-companies-house/late-filing-penalties'),'Companies House accounts source is missing');
-assert(index.includes('interface-2026-10-03'),'2026 interface build marker is missing');
+assert(index.includes('motion-cockpit-2026-10-04'),'2026 interface build marker is missing');
