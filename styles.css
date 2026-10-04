@@ -1280,3 +1280,8 @@ body::after{
 @media print{
   .motion-progress,body::before,body::after{display:none!important}
 }
+
+/* RESCUE NOTICE — HUMAN SERVICE POSITIONING */
+.hero-lede{max-width:620px}
+.hero-copy-block .quiet-trust{max-width:650px}
+.offer-price-line .offer-price span{white-space:nowrap}
