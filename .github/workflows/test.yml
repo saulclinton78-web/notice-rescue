@@ -30,12 +30,16 @@ jobs:
       - name: Static site smoke
         run: node tests/site-smoke.test.js
       - name: Live backend contract
+        if: github.event_name == 'push'
         run: node tests/backend-contract.test.js
       - name: Live rule corpus
+        if: github.event_name == 'push'
         run: node tests/rule-corpus.test.js
       - name: Live Auth redirect configuration
+        if: github.event_name == 'push'
         run: node tests/auth-config.test.js
       - name: Live deployment HTTP smoke
+        if: github.event_name == 'push'
         run: node tests/live-http.test.js
 
   browser:
