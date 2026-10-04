@@ -1,7 +1,7 @@
 const assert=require('assert');
 
 const BASE=(process.env.LIVE_SITE_URL||'https://notice-rescue.vercel.app').replace(/\/$/,'');
-const EXPECTED_BUILD='government-fines-hub-2026-10-03';
+const EXPECTED_BUILD='interface-2026-10-03';
 
 async function get(path){
   const r=await fetch(BASE+path,{redirect:'follow'});
