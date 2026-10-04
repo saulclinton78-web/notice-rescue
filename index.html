@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <meta name="description" content="Rescue Notice helps UK sole traders and small businesses understand HMRC notices, check deadlines and prepare their next response." />
+  <meta name="description" content="Rescue Notice helps people dealing with HMRC fines and notices understand what has happened, check the important dates and prepare what to do next." />
   <meta name="theme-color" content="#081525" />
   <meta name="notice-rescue-build" content="motion-cockpit-2026-10-04" />
   <meta name="notice-rescue-features" content="result-invalidation-v1,motion-system-v1" />
@@ -15,10 +15,10 @@
   <div class="wrap nav">
     <a class="brand" href="#top" aria-label="Rescue Notice home">
       <span class="brand-mark" aria-hidden="true">RN</span>
-      <span class="brand-copy"><strong>Rescue Notice</strong><small>Government fine and notice help</small></span>
+      <span class="brand-copy"><strong>Rescue Notice</strong><small>Straightforward help with government notices</small></span>
     </a>
     <nav aria-label="Primary">
-      <a href="#checker">Start with the details</a>
+      <a href="#checker">Get help with my notice</a>
       <a href="#how">How it works</a>
       <button class="nav-account" id="accountBtn" type="button">Sign in</button>
     </nav>
@@ -37,24 +37,24 @@
   <section class="hero">
     <div class="wrap hero-grid">
       <div class="hero-copy-block">
-        <p class="kicker">A private office for difficult notices and bills</p>
-        <h1>Your notice is complicated. <em>Your next move doesn’t have to be.</em></h1>
-        <p class="hero-lede">Drop in the problem. We’ll turn the dates, evidence and official guidance into one clear next move.</p>
+        <p class="kicker">Practical help when a government notice lands</p>
+        <h1>A government notice can be worrying. <em>You don’t have to work it out alone.</em></h1>
+        <p class="hero-lede">Tell us what you have received. We’ll help you understand the dates, the official guidance and what to do next.</p>
         <div class="hero-actions">
-          <a class="primary hero-cta" href="#finder">Find my route <span>→</span></a>
-          <a class="quiet-link" href="#how">See how the case moves</a>
+          <a class="primary hero-cta" href="#finder">Get help with my notice <span>→</span></a>
+          <a class="quiet-link" href="#how">See how the service works</a>
         </div>
         <div class="quiet-trust">
-          <span><b>01</b> Your notice stays the starting point</span>
-          <span><b>02</b> Dates are checked separately</span>
-          <span><b>03</b> We stop when the case is unclear</span>
+          <span><b>01</b> We start with your actual notice</span>
+          <span><b>02</b> Important dates are checked carefully</span>
+          <span><b>03</b> We tell you when we cannot safely help</span>
         </div>
       </div>
 
       <div class="notice-scene" aria-label="Example Rescue Notice case workspace">
-        <div class="scene-note">Example workspace · no personal data</div>
+        <div class="scene-note">Example case · no personal data</div>
         <div class="workspace-preview">
-          <div class="preview-top"><span class="preview-brand"><b>RN</b> RESCUE NOTICE</span><span class="preview-live">PRIVATE OFFICE · SECURE</span></div>
+          <div class="preview-top"><span class="preview-brand"><b>RN</b> RESCUE NOTICE</span><span class="preview-live">PRIVATE CASE · SECURE</span></div>
           <div class="preview-alert"><span>!</span><div><b>A notice needs attention</b><small>Source, deadline and next route are being checked</small></div><strong>IN EVIDENCE</strong></div>
           <div class="preview-metrics">
             <div><small>CASE</small><b>1048</b></div>
@@ -77,25 +77,25 @@
   </section>
 
   <section class="government-finder" id="finder"><div class="wrap">
-<div class="section-head"><div><p class="kicker">Private case desk</p><h2>Tell us what landed. We’ll map the route.</h2><p class="section-intro">Three quick signals. No government terminology required.</p></div><span class="progress">3 details</span></div>
+<div class="section-head"><div><p class="kicker">Start with what you received</p><h2>Tell us what happened. We’ll help you find the right route.</h2><p class="section-intro">A few simple questions. No government terminology needed.</p></div><span class="progress">3 details</span></div>
 <form class="panel panel-paper wide finder-form" id="governmentFinder">
 <div class="facts-grid">
 <div><label for="businessType">What kind of business are you?</label><select id="businessType" name="businessType" required><option value="sole-trader">Sole trader / self-employed</option><option value="limited-company">Limited company</option><option value="employer">Business with employees</option><option value="other">Other / not sure</option></select></div>
 <div><label for="businessSize">Roughly what applies?</label><select id="businessSize" name="businessSize"><option value="micro">1–9 people</option><option value="small">10–49 people</option><option value="larger">50+ people</option><option value="not-sure">Not sure</option></select></div>
 <div><label for="noticeArea">What does the fine or notice seem to be about?</label><select id="noticeArea" name="noticeArea"><option value="not-sure">Not sure</option><option value="tax">Tax / HMRC</option><option value="vat">VAT</option><option value="paye">PAYE / employees</option><option value="company">Company filing / Companies House</option></select></div>
 </div>
-<div class="notice notice-important"><span class="notice-mark">!</span><div><strong>This is a guidance finder.</strong><br>It does not connect to your government account or confirm that a penalty is due. For a real notice, the document and its dates remain the source of truth.</div></div>
-<button class="primary full" type="submit">Show me the route <span>→</span></button>
+<div class="notice notice-important"><span class="notice-mark">!</span><div><strong>This is a free starting point.</strong><br>It does not connect to your government account or confirm that a penalty is due. For a real notice, the document and its dates remain the source of truth.</div></div>
+<button class="primary full" type="submit">Show me what applies <span>→</span></button>
 </form>
-<section class="panel panel-paper hidden" id="governmentFinderResults" aria-live="polite"><div class="result-head"><div><span class="status-pill">SOURCE MAP</span><h3>Relevant government penalty routes</h3><p id="governmentFinderNote"></p></div><a class="link-button" href="#finder">Change details</a></div><div class="fine-grid" id="governmentFinderCards"></div></section>
+<section class="panel panel-paper hidden" id="governmentFinderResults" aria-live="polite"><div class="result-head"><div><span class="status-pill">SOURCE MAP</span><h3>Relevant official routes</h3><p id="governmentFinderNote"></p></div><a class="link-button" href="#finder">Change details</a></div><div class="fine-grid" id="governmentFinderCards"></div></section>
 </div></section>
 <section class="checker" id="checker">
     <div class="wrap">
       <div class="section-head">
         <div>
-          <p class="kicker">Start with the letter</p>
-          <h2>Let’s turn the letter into a plan.</h2>
-          <p class="section-intro">Pick the closest match. Add the dates you can see. We’ll reveal only what matters next.</p>
+          <p class="kicker">Get help with the letter</p>
+          <h2>Let’s make the letter easier to deal with.</h2>
+          <p class="section-intro">Choose the closest match and add the dates printed on the letter. We’ll show you what matters next.</p>
         </div>
         <span class="progress" id="progress">Step 1 of 4</span>
       </div>
@@ -168,7 +168,7 @@
           <div><strong>One important boundary.</strong><br>We will not replace the date on your HMRC notice with a generic calculation. If the dates do not line up, we stop and tell you.</div>
         </div>
 
-        <button class="primary full" id="checkBtn" type="button">Show me where I stand <span>→</span></button>
+        <button class="primary full" id="checkBtn" type="button">Show me what matters <span>→</span></button>
         <p class="privacy-note">This free check happens in your browser. Nothing is uploaded until you choose the paid review.</p>
       </section>
 
@@ -208,9 +208,9 @@
           </div>
 
           <aside class="offer" id="paidOffer">
-            <span class="eyebrow-small">When you want us to do the heavy lifting</span>
+            <span class="eyebrow-small">If you want a more detailed review</span>
             <div class="offer-price-line"><h4>Notice Review</h4><div class="offer-price"><strong>£39</strong><span>one-off</span></div></div>
-            <p>Upload the actual notice and we'll turn this first check into a proper case file: the deadline, the relevant HMRC material, an evidence map and a clear next-action plan.</p><div class="offer-value"><span><b>01</b> Read the document</span><span><b>02</b> Verify the clock</span><span><b>03</b> Build the evidence route</span><span><b>04</b> Prepare your next move</span></div>
+            <p>Send us the actual notice and we’ll prepare a detailed review: the important dates, the relevant HMRC guidance, the evidence you may need and a clear next-action plan.</p><div class="offer-value"><span><b>01</b> Read the document</span><span><b>02</b> Verify the clock</span><span><b>03</b> Build the evidence route</span><span><b>04</b> Prepare your next move</span></div>
             <div class="offer-lines">
               <span>Notice + chronology</span>
               <span>Deadline verification</span>
@@ -221,8 +221,8 @@
             <label for="noticeFile">Your HMRC notice</label>
             <input id="noticeFile" type="file" accept=".pdf" />
             <p class="micro">Stored privately in your case. Nothing is sent to HMRC for you.</p><p class="micro">At this stage we accept PDF notices only. Scanned or image-based PDFs may still stop for manual review rather than being guessed.</p>
-            <button class="secondary full" id="paidCta" type="button">Open my £39 case <span>→</span></button>
-            <p class="tiny" id="paidBoundary"></p><p class="tiny" id="paidStatus">One-off payment. No subscription. Your case is created before payment so your work is not lost.</p>
+            <button class="secondary full" id="paidCta" type="button">Start my £39 review <span>→</span></button>
+            <p class="tiny" id="paidBoundary"></p><p class="tiny" id="paidStatus">£39 one-off. No subscription. Your case is created before payment, so your information is not lost.</p>
           </aside>
         </div>
 
@@ -240,23 +240,23 @@
 
   <section class="quiet-cta utility-entry">
     <div class="wrap quiet-cta-inner">
-      <div><p class="kicker">Need help with another government obligation?</p><h2>Water and energy support is still available too.</h2><p>We can map the support routes, evidence and questions to take to your supplier without pretending to decide eligibility for you.</p></div>
-      <a class="primary" href="/utility.html">Check my utility bill <span>→</span></a>
+      <div><p class="kicker">Got a household bill you are struggling with?</p><h2>Get practical help with water and energy bills too.</h2><p>Get a clear route through the support available, what to ask your supplier and what information to have ready.</p></div>
+      <a class="primary" href="/utility.html">Get help with my bill <span>→</span></a>
     </div>
   </section>
 
   <section class="how" id="how">
     <div class="wrap">
       <div class="how-intro">
-        <p class="kicker">How we built the service</p>
-        <h2>It is deliberately focused on the document — and much more careful.</h2>
-        <p>We start with the document, keep the high-risk dates deterministic, show the source material behind the important points, and stop when the case falls outside what we can support safely.</p>
+        <p class="kicker">How the service works</p>
+        <h2>Simple, careful and built around your actual paperwork.</h2>
+        <p>We work from the document you received, check important dates carefully, show you the official guidance behind the key points and tell you when a case is outside our service.</p>
       </div>
       <div class="how-grid">
-        <div><span class="section-no">01</span><strong>We read the notice</strong><p>Notice type, date, amount and appeal instructions are treated as the source of truth.</p></div>
-        <div><span class="section-no">02</span><strong>We check the clock</strong><p>Dates are calculated separately rather than guessed by a language model.</p></div>
-        <div><span class="section-no">03</span><strong>We show our working</strong><p>The important rules point back to HMRC material you can open yourself.</p></div>
-        <div><span class="section-no">04</span><strong>We know when to stop</strong><p>Unsupported or ambiguous cases are routed out rather than dressed up as confident answers.</p></div>
+        <div><span class="section-no">01</span><strong>We read what you received</strong><p>The notice, its dates, amount and instructions are the starting point for your review.</p></div>
+        <div><span class="section-no">02</span><strong>We check the important dates</strong><p>Important dates are checked against the information printed on your notice.</p></div>
+        <div><span class="section-no">03</span><strong>We show the official guidance</strong><p>Key points link back to official HMRC material so you can see it for yourself.</p></div>
+        <div><span class="section-no">04</span><strong>We tell you when we cannot help</strong><p>If your situation is outside our supported service, we say so rather than give you false confidence.</p></div>
       </div>
       <div class="trust-statement"><strong>You remain the decision-maker.</strong><span>Rescue Notice prepares information and documents. It does not contact HMRC or promise an outcome.</span></div>
     </div>
