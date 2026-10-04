@@ -1136,3 +1136,27 @@ body:has(#utilityForm) .story-block{
   border:1px solid rgba(11,16,32,.07);
 }
 body:has(#utilityForm) .offer{position:sticky;top:100px}
+
+
+/* RESCUE NOTICE — MONETISATION + PREMIUM COCKPIT POLISH */
+.offer-price-line{display:flex;align-items:end;justify-content:space-between;gap:20px;margin:0 0 10px}
+.offer-price-line h4{margin:0!important}
+.offer-price{display:flex;align-items:baseline;gap:7px}
+.offer-price strong{font-size:30px;letter-spacing:-.05em;color:#fff}
+.offer-price span{font-size:10px;letter-spacing:.12em;text-transform:uppercase;color:#8fa3b5}
+.offer-value{display:grid;grid-template-columns:1fr 1fr;gap:1px;margin:20px 0;background:rgba(255,255,255,.10);border:1px solid rgba(255,255,255,.10);border-radius:14px;overflow:hidden}
+.offer-value span{padding:11px 12px;background:rgba(255,255,255,.035);font-size:10px;color:#c4d0db}
+.offer-value b{color:var(--r26-mint);margin-right:7px;font-size:9px}
+.offer #paidCta{min-height:52px;font-size:14px;box-shadow:0 12px 28px rgba(0,0,0,.18)}
+.offer #paidCta:hover{transform:translateY(-2px);box-shadow:0 18px 34px rgba(0,0,0,.24)}
+.case-page{position:relative;overflow:hidden}
+.case-page:before{content:"";position:absolute;inset:0;pointer-events:none;background:radial-gradient(circle at 80% 5%,rgba(91,92,240,.10),transparent 24rem),radial-gradient(circle at 15% 65%,rgba(202,255,103,.07),transparent 20rem)}
+.case-page>.wrap{position:relative;z-index:1}
+.case-page-head h1{font-size:clamp(52px,7vw,92px);font-weight:720;line-height:.9}
+.resume-panel{border:1px solid rgba(11,16,32,.10);background:rgba(255,255,255,.78);backdrop-filter:blur(20px)}
+.resume-action{background:linear-gradient(145deg,#0b1020,#171d32);border-radius:22px;box-shadow:0 28px 70px rgba(11,16,32,.18)}
+.resume-action label{color:#b7c4d2}
+.resume-action input{color:#fff;border-bottom-color:rgba(255,255,255,.24)!important}
+.case-list .case-card{background:rgba(255,255,255,.76);border:1px solid rgba(11,16,32,.09);backdrop-filter:blur(16px);transition:transform .25s ease,box-shadow .25s ease,border-color .25s ease}
+.case-list .case-card:hover{transform:translateY(-4px);box-shadow:0 28px 70px rgba(11,16,32,.12);border-color:rgba(91,92,240,.24)}
+@media(max-width:640px){.offer-value{grid-template-columns:1fr}.offer-price strong{font-size:26px}}
