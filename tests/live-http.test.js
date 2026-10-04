@@ -21,7 +21,7 @@ async function get(path){
   const home=(await get('/')).body;
   const kase=(await get('/case.html')).body;
   assert(home.includes('Rescue Notice'),'homepage title/content missing');
-  assert(home.includes('Find my government fine'),'homepage CTA missing');
+  assert(home.includes('Find my route'),'homepage CTA missing');
   assert(home.includes('supabase-js@2.117.2'),'homepage SDK version mismatch');
   assert(kase.includes('Your cases'),'case page content missing');
   assert(kase.includes('supabase-js@2.117.2'),'case page SDK version mismatch');
