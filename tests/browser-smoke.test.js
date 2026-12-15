@@ -26,10 +26,15 @@ const BUILD='motion-cockpit-2026-10-04';
   await open('/');
   assert.strictEqual(errors.length,0,'Browser errors during initial load:\n'+errors.join('\n'));
   assert((await page.locator('h1').first().innerText()).includes('A government notice can be worrying.'));
-  assert(await page.locator('.motion-progress').isVisible(),'motion progress rail should render');
+  assert.strictEqual(await page.locator('.motion-progress').count(),1,'scroll progress rail should render');
+  assert.strictEqual(await page.locator('.motion-progress').getAttribute('aria-hidden'),'true','decorative progress rail should stay hidden from assistive technology');
   assert((await page.locator('meta[name="notice-rescue-features"]').getAttribute('content')).includes('motion-system-v1'));
 
   await page.locator('.hero-cta').click();
+  await page.waitForFunction(()=>{
+    const progress=document.querySelector('.motion-progress');
+    return progress && progress.style.transform!=='scaleX(0)';
+  });
   await page.locator('#governmentFinder').waitFor({state:'visible',timeout:3000});
   await page.locator('#governmentFinder button[type="submit"]').click();
   await page.locator('#governmentFinderResults').waitFor({state:'visible',timeout:5000});
@@ -72,7 +77,8 @@ const BUILD='motion-cockpit-2026-10-04';
   await open('/');
   assert(await page.locator('.hero-cta').isVisible());
   assert(await page.locator('h1').first().isVisible());
-  assert(await page.locator('.motion-progress').isVisible());
+  assert.strictEqual(await page.locator('.motion-progress').count(),1,'scroll progress rail should render on mobile');
+  assert.strictEqual(await page.locator('.motion-progress').getAttribute('aria-hidden'),'true');
 
   await open('/utility.html','case-cockpit-2026-10-04');
   assert(await page.locator('#utilityForm').isVisible());
