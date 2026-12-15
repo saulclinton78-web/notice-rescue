@@ -94,8 +94,13 @@ const BUILD='motion-cockpit-2026-10-04';
   assert((await page.locator('#utilitySummary').innerText()).length>20);
   assert((await page.locator('#utilityActions li').count())>=2);
   assert((await page.locator('#utilitySources a').count())>=2);
-  assert(await page.locator('#utilitySavePanel').isVisible());
+  assert(await page.locator('#utilitySavePanel').isVisible(),'private utility case controls should appear after route assessment');
   assert(await page.locator('#saveUtilityBtn').isVisible());
+
+  await open('/utility.html?resume=utility','case-cockpit-2026-10-04');
+  assert(await page.locator('#utilityResult').isVisible(),'utility route map should be restored after sign-in');
+  assert(await page.locator('#utilitySavePanel').isVisible(),'private utility case controls should be restored after sign-in');
+  assert((await page.locator('#utilitySummary').innerText()).length>20);
 
   await page.goto(BASE+'/case.html',{waitUntil:'domcontentloaded',timeout:15000});
   await page.waitForTimeout(2200);
