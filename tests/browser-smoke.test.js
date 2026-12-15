@@ -25,11 +25,22 @@ const BUILD='motion-cockpit-2026-10-04';
 
   await open('/');
   assert.strictEqual(errors.length,0,'Browser errors during initial load:\n'+errors.join('\n'));
-  assert((await page.locator('h1').first().innerText()).includes('Your notice is complicated.'));
-  assert(await page.locator('.motion-progress').isVisible(),'motion progress rail should render');
+  assert((await page.locator('h1').first().innerText()).includes('A government notice can be worrying.'));
+  assert.strictEqual(await page.locator('.motion-progress').count(),1,'scroll progress rail should render');
+  assert.strictEqual(await page.locator('.motion-progress').getAttribute('aria-hidden'),'true','decorative progress rail should stay hidden from assistive technology');
   assert((await page.locator('meta[name="notice-rescue-features"]').getAttribute('content')).includes('motion-system-v1'));
 
-  await page.getByRole('link',{name:/Start with the details/i}).click();
+  await page.locator('.hero-cta').click();
+  await page.waitForFunction(()=>{
+    const progress=document.querySelector('.motion-progress');
+    return progress && progress.style.transform!=='scaleX(0)';
+  });
+  await page.locator('#governmentFinder').waitFor({state:'visible',timeout:3000});
+  await page.locator('#governmentFinder button[type="submit"]').click();
+  await page.locator('#governmentFinderResults').waitFor({state:'visible',timeout:5000});
+  assert((await page.locator('#governmentFinderNote').innerText()).includes('official penalty route'),'notice finder should explain matched official routes');
+  assert(await page.locator('#governmentFinderCards a[href^="https://www.gov.uk/"]').count()>0,'notice finder should show official guidance links');
+  await page.locator('header nav a[href="#checker"]').click();
   await page.locator('#noticeDate').fill('2026-09-01');
   await page.locator('#noticeDeadline').fill('2026-10-01');
   await page.locator('#reason').selectOption('hospital');
@@ -66,7 +77,8 @@ const BUILD='motion-cockpit-2026-10-04';
   await open('/');
   assert(await page.locator('.hero-cta').isVisible());
   assert(await page.locator('h1').first().isVisible());
-  assert(await page.locator('.motion-progress').isVisible());
+  assert.strictEqual(await page.locator('.motion-progress').count(),1,'scroll progress rail should render on mobile');
+  assert.strictEqual(await page.locator('.motion-progress').getAttribute('aria-hidden'),'true');
 
   await open('/utility.html','case-cockpit-2026-10-04');
   assert(await page.locator('#utilityForm').isVisible());
@@ -82,8 +94,13 @@ const BUILD='motion-cockpit-2026-10-04';
   assert((await page.locator('#utilitySummary').innerText()).length>20);
   assert((await page.locator('#utilityActions li').count())>=2);
   assert((await page.locator('#utilitySources a').count())>=2);
-  assert(await page.locator('#utilitySavePanel').isVisible());
+  assert(await page.locator('#utilitySavePanel').isVisible(),'private utility case controls should appear after route assessment');
   assert(await page.locator('#saveUtilityBtn').isVisible());
+
+  await open('/utility.html?resume=utility','case-cockpit-2026-10-04');
+  assert(await page.locator('#utilityResult').isVisible(),'utility route map should be restored after sign-in');
+  assert(await page.locator('#utilitySavePanel').isVisible(),'private utility case controls should be restored after sign-in');
+  assert((await page.locator('#utilitySummary').innerText()).length>20);
 
   await page.goto(BASE+'/case.html',{waitUntil:'domcontentloaded',timeout:15000});
   await page.waitForTimeout(2200);

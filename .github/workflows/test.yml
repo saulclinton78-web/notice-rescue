@@ -18,6 +18,7 @@ jobs:
         run: |
           node --check app.js
           node --check case.js
+          node --check utility.js
           node --check tests/rules.test.js
           node --check tests/site-smoke.test.js
           node --check tests/backend-contract.test.js
@@ -43,8 +44,8 @@ jobs:
         run: node tests/live-http.test.js
 
   browser:
-    if: github.event_name == 'push'
-    runs-on: ubuntu-latest
+    if: github.event_name == 'push' || github.event_name == 'pull_request'
+    runs-on: ubuntu-24.04
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
@@ -55,5 +56,19 @@ jobs:
         run: npm install --no-save playwright@1.56.0
       - name: Install Chromium
         run: npx playwright install --with-deps chromium
-      - name: Live browser journey
+      - name: Pull request browser journey
+        if: github.event_name == 'pull_request'
+        run: |
+          python3 -m http.server 4173 --bind 127.0.0.1 > /tmp/notice-rescue-http.log 2>&1 &
+          for attempt in {1..20}; do
+            if curl --fail --silent http://127.0.0.1:4173/ > /dev/null; then
+              LIVE_SITE_URL=http://127.0.0.1:4173 node tests/browser-smoke.test.js
+              exit $?
+            fi
+            sleep 1
+          done
+          cat /tmp/notice-rescue-http.log
+          exit 1
+      - name: Production browser journey
+        if: github.event_name == 'push'
         run: node tests/browser-smoke.test.js

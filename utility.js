@@ -70,18 +70,31 @@ if(typeof document !== 'undefined'){
     const input=Object.fromEntries(data.entries());
     input.children=Number(input.children||0);
     const r=utilityAssessment(input);
+    renderUtilityResult(input,r);
+  });
+  function renderUtilityResult(input,r,scroll=true){
     $('#utilityTitle').textContent=r.title;
     $('#utilitySummary').textContent=r.summary;
     $('#utilityActions').innerHTML=r.actions.map(x=>'<li>'+esc(x)+'</li>').join('');
     $('#utilityEvidence').innerHTML=r.evidence.map(x=>'<li>'+esc(x)+'</li>').join('');
     $('#utilityWarnings').innerHTML=r.warnings.map(x=>'<li>'+esc(x)+'</li>').join('');
     $('#utilitySources').innerHTML=r.sources.map(s=>'<a class="source-item" target="_blank" rel="noopener noreferrer" href="'+s.url+'"><span>'+esc(s.label)+'</span><small>'+s.key+' · checked '+s.checked+'</small></a>').join('');
-    result.classList.remove('hidden');
-    result.scrollIntoView({behavior:'smooth',block:'start'});
     localStorage.setItem('noticeRescuePendingUtility',JSON.stringify({...input,assessment:r}));
-    const save=document.querySelector('#saveUtilityBtn');
+    $('#utilitySavePanel')?.classList.remove('hidden');
+    const save=$('#saveUtilityBtn');
     if(save){save.classList.remove('hidden');save.textContent='Save this bill privately →';}
-  });
+    result.classList.remove('hidden');
+    if(scroll)result.scrollIntoView({behavior:'smooth',block:'start'});
+  }
+  const pendingText=localStorage.getItem('noticeRescuePendingUtility');
+  if(new URLSearchParams(location.search).get('resume')==='utility'&&pendingText){
+    try{
+      const pending=JSON.parse(pendingText);
+      if(pending&&['water','energy'].includes(pending.utilityType)){
+        renderUtilityResult(pending,utilityAssessment(pending),false);
+      }
+    }catch(_){}
+  }
 }
 
 async function saveUtilityCase(){
@@ -127,8 +140,4 @@ async function saveUtilityCase(){
 }
 if(typeof document!=='undefined'){
   document.querySelector('#saveUtilityBtn')?.addEventListener('click',saveUtilityCase);
-  const pending=localStorage.getItem('noticeRescuePendingUtility');
-  if(new URLSearchParams(location.search).get('resume')==='utility'&&pending){
-    document.querySelector('#utilitySavePanel')?.classList.remove('hidden');
-  }
 }
