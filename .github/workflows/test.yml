@@ -43,7 +43,7 @@ jobs:
         run: node tests/live-http.test.js
 
   browser:
-    if: github.event_name == 'push'
+    if: github.event_name == 'push' || github.event_name == 'pull_request'
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
@@ -55,5 +55,20 @@ jobs:
         run: npm install --no-save playwright@1.56.0
       - name: Install Chromium
         run: npx playwright install --with-deps chromium
-      - name: Live browser journey
+      - name: Serve pull request build
+        if: github.event_name == 'pull_request'
+        run: |
+          python3 -m http.server 4173 --bind 127.0.0.1 > /tmp/notice-rescue-http.log 2>&1 &
+          for attempt in {1..20}; do
+            if curl --fail --silent http://127.0.0.1:4173/ > /dev/null; then
+              exit 0
+            fi
+            sleep 1
+          done
+          cat /tmp/notice-rescue-http.log
+          exit 1
+      - name: Set pull request smoke target
+        if: github.event_name == 'pull_request'
+        run: echo "LIVE_SITE_URL=http://127.0.0.1:4173" >> "$GITHUB_ENV"
+      - name: Browser journey
         run: node tests/browser-smoke.test.js
