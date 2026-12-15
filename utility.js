@@ -140,8 +140,4 @@ async function saveUtilityCase(){
 }
 if(typeof document!=='undefined'){
   document.querySelector('#saveUtilityBtn')?.addEventListener('click',saveUtilityCase);
-  const pending=localStorage.getItem('noticeRescuePendingUtility');
-  if(new URLSearchParams(location.search).get('resume')==='utility'&&pending){
-    document.querySelector('#utilitySavePanel')?.classList.remove('hidden');
-  }
 }
