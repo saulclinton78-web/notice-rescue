@@ -16,7 +16,7 @@ This backlog separates verified evidence from creator claims and design hypothes
 
 Restore trustworthy release feedback by checking the current candidate UI in pull requests and keeping the production smoke checks aligned with the committed build. The current source on main uses `motion-cockpit-2026-10-04`, `case-cockpit-2026-10-04`, and the plain-language government-finder CTA. The last main workflow run passed syntax, rule regression, static smoke, backend contract, live rule corpus and Auth endpoint checks, then failed because the HTTP and browser smoke assertions still expected older homepage text/build markers. This iteration updates those assertions and runs Playwright against the pull-request checkout; the production URL checks remain on pushes to main.
 
-Acceptance: the pull-request browser job visits the candidate static build and completes the finder, notice checker, utility and anonymous case journeys; the main-push job continues checking the live deployment and protected backend contracts.
+Acceptance: the pull-request browser job completes the finder, notice checker, utility and anonymous case journeys against the candidate build; the private utility controls appear after assessment and the route map returns after the auth redirect; uploads still require the customer's explicit PDF selection and save action. The main-push job continues checking the live deployment and protected backend contracts.
 
 ## Video research — 15 December 2026
 
