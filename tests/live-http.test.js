@@ -1,8 +1,8 @@
 const assert=require('assert');
 
 const BASE=(process.env.LIVE_SITE_URL||'https://notice-rescue.vercel.app').replace(/\/$/,'');
-const EXPECTED_HOME_BUILD='interface-2026-10-03';
-const EXPECTED_CASE_BUILD='government-fines-hub-2026-10-03';
+const EXPECTED_HOME_BUILD='motion-cockpit-2026-10-04';
+const EXPECTED_CASE_BUILD='case-cockpit-2026-10-04';
 
 async function get(path){
   const r=await fetch(BASE+path,{redirect:'follow'});
@@ -21,7 +21,7 @@ async function get(path){
   const home=(await get('/')).body;
   const kase=(await get('/case.html')).body;
   assert(home.includes('Rescue Notice'),'homepage title/content missing');
-  assert(home.includes('Find my route'),'homepage CTA missing');
+  assert(home.includes('Get help with my notice'),'homepage CTA missing');
   assert(home.includes('supabase-js@2.117.2'),'homepage SDK version mismatch');
   assert(kase.includes('Your cases'),'case page content missing');
   assert(kase.includes('supabase-js@2.117.2'),'case page SDK version mismatch');
