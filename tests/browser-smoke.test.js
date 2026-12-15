@@ -25,11 +25,17 @@ const BUILD='motion-cockpit-2026-10-04';
 
   await open('/');
   assert.strictEqual(errors.length,0,'Browser errors during initial load:\n'+errors.join('\n'));
-  assert((await page.locator('h1').first().innerText()).includes('Your notice is complicated.'));
+  assert((await page.locator('h1').first().innerText()).includes('A government notice can be worrying.'));
   assert(await page.locator('.motion-progress').isVisible(),'motion progress rail should render');
   assert((await page.locator('meta[name="notice-rescue-features"]').getAttribute('content')).includes('motion-system-v1'));
 
-  await page.getByRole('link',{name:/Start with the details/i}).click();
+  await page.locator('.hero-cta').click();
+  await page.locator('#governmentFinder').waitFor({state:'visible',timeout:3000});
+  await page.locator('#governmentFinder button[type="submit"]').click();
+  await page.locator('#governmentFinderResults').waitFor({state:'visible',timeout:5000});
+  assert((await page.locator('#governmentFinderNote').innerText()).includes('official penalty route'),'notice finder should explain matched official routes');
+  assert(await page.locator('#governmentFinderCards a[href^="https://www.gov.uk/"]').count()>0,'notice finder should show official guidance links');
+  await page.locator('header nav a[href="#checker"]').click();
   await page.locator('#noticeDate').fill('2026-09-01');
   await page.locator('#noticeDeadline').fill('2026-10-01');
   await page.locator('#reason').selectOption('hospital');
