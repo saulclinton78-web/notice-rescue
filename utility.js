@@ -95,7 +95,6 @@ if(typeof document !== 'undefined'){
       }
     }catch(_){}
   }
-  });
 }
 
 async function saveUtilityCase(){
